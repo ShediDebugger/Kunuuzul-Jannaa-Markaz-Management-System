@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   GraduationCap,
   UserPlus,
@@ -29,6 +29,8 @@ import { StudentsPageContext } from './StudentsPageContext';
 import StudentFilters from './StudentFilters';
 import StudentList from './StudentList';
 import StudentFormSection from './StudentFormSection';
+import { useAsync } from '../../hooks/useAsync';
+import { Button, PageHeader } from '../../components/ui';
 
 
 export default function StudentsPage() {
@@ -38,10 +40,6 @@ export default function StudentsPage() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [students, setStudents] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
   // Dropdown reference data
@@ -50,11 +48,31 @@ export default function StudentsPage() {
   const [sessions, setSessions] = useState([]);
   const [guardians, setGuardians] = useState([]);
 
-  // Filters
-  const [search, setSearch] = useState('');
-  const [levelFilter, setLevelFilter] = useState('');
-  const [sessionFilter, setSessionFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
+  // Filters live in the URL so a refresh or the back button keeps them.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const search = searchParams.get('search') || '';
+  const levelFilter = searchParams.get('level') || '';
+  const sessionFilter = searchParams.get('session') || '';
+  const statusFilter = searchParams.get('status') || '';
+  const page = Math.max(1, Number(searchParams.get('page')) || 1);
+  const PAGE_SIZE = 10;
+
+  const updateParams = (updates, { resetPage = true } = {}) => {
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      Object.entries(updates).forEach(([key, value]) => {
+        if (value === '' || value === null || value === undefined) next.delete(key);
+        else next.set(key, String(value));
+      });
+      if (resetPage) next.delete('page');
+      return next;
+    }, { replace: true });
+  };
+  const setSearch = (value) => updateParams({ search: value });
+  const setLevelFilter = (value) => updateParams({ level: value });
+  const setSessionFilter = (value) => updateParams({ session: value });
+  const setStatusFilter = (value) => updateParams({ status: value });
+  const setPage = (value) => updateParams({ page: value }, { resetPage: false });
 
   // Modals & Panels
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
@@ -99,24 +117,31 @@ export default function StudentsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Registry tabs & registration wizard
-  const [activeTab, setActiveTab] = useState('registered');
+  const activeTab = searchParams.get('tab') || 'registered';
+  const setActiveTab = (value) => updateParams({ tab: value === 'registered' ? '' : value });
   const [counts, setCounts] = useState({ registered: 0, pending: 0 });
   const [formStep, setFormStep] = useState(1);
   const [paymentType, setPaymentType] = useState('');
   const [freeReason, setFreeReason] = useState('');
 
+  // Guardians are only readable by admin and reception; other roles must not request them.
+  const canReadGuardians = hasRole('admin', 'reception');
+
   const fetchReferenceData = async () => {
     try {
-      const [levelsRes, sectionsRes, sessionsRes, guardiansRes] = await Promise.all([
+      const [levelsRes, sectionsRes, sessionsRes] = await Promise.all([
         api.academics.getLevels(),
         api.academics.getSections(),
         api.academics.getSessions(),
-        api.guardians.getAll({ limit: 100 }),
       ]);
       setLevels(levelsRes.data);
       setSections(sectionsRes.data);
       setSessions(sessionsRes.data);
-      setGuardians(guardiansRes.data.guardians);
+
+      if (canReadGuardians) {
+        const guardiansRes = await api.guardians.getAll({ limit: 100 });
+        setGuardians(guardiansRes.data.guardians);
+      }
 
       if (levelsRes.data.length > 0 && !levelId) setLevelId(levelsRes.data[0].id);
       if (sessionsRes.data.length > 0 && !sessionId) setSessionId(sessionsRes.data[0].id);
@@ -124,34 +149,30 @@ export default function StudentsPage() {
     }
   };
 
-  const fetchStudents = async (overrides = {}) => {
-    setLoading(true);
-    setError('');
-    try {
-      const tab = overrides.tab !== undefined ? overrides.tab : activeTab;
-      // Pending tab shows only unreviewed registrations; registered tab hides them.
-      const effectiveStatus =
-        overrides.status !== undefined
-          ? overrides.status
-          : tab === 'pending'
-            ? 'pending'
-            : statusFilter || 'registered';
-      const res = await api.students.getAll({
-        search: overrides.search !== undefined ? overrides.search : (search || undefined),
-        level_id: overrides.level_id !== undefined ? overrides.level_id : (levelFilter || undefined),
-        session_id: overrides.session_id !== undefined ? overrides.session_id : (sessionFilter || undefined),
-        status: effectiveStatus || undefined,
-      });
-      setStudents(res.data.students);
-      setTotal(res.data.total);
-    } catch (err) {
-      setStudents([]);
-      setTotal(0);
-      setError(err.message || 'Failed to load students');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const fetchStudentsData = useCallback(async () => {
+    const effectiveStatus = activeTab === 'pending' ? 'pending' : statusFilter || 'registered';
+    const res = await api.students.getAll({
+      search: search || undefined,
+      level_id: levelFilter || undefined,
+      session_id: sessionFilter || undefined,
+      status: effectiveStatus || undefined,
+      page,
+      limit: PAGE_SIZE,
+    });
+    return res.data;
+  }, [activeTab, statusFilter, search, levelFilter, sessionFilter, page, t]);
+
+  const studentList = useAsync(fetchStudentsData);
+  const students = studentList.data?.students || [];
+  const total = studentList.data?.total || 0;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const loading = studentList.status === 'loading' || studentList.status === 'idle';
+  const [actionError, setActionError] = useState('');
+  const setError = setActionError;
+  const listError = studentList.status === 'error'
+    ? studentList.error?.message || t('students.load_error')
+    : '';
+  const fetchStudents = () => studentList.run().catch(() => {});
 
   const fetchCounts = async () => {
     try {
@@ -172,9 +193,14 @@ export default function StudentsPage() {
     fetchCounts();
   }, []);
 
+  // Debounced load: a newer filter/search always cancels the pending timer, and
+  // useAsync drops responses that arrive after a newer request started.
   useEffect(() => {
-    fetchStudents();
-  }, [levelFilter, sessionFilter, statusFilter, activeTab]);
+    const timer = setTimeout(() => {
+      studentList.run().catch(() => {});
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search, levelFilter, sessionFilter, statusFilter, activeTab, page]);
 
   useEffect(() => {
     const requestedGuardianId = Number(location.state?.guardianId);
@@ -411,13 +437,8 @@ export default function StudentsPage() {
       setLastUsedGuardianId(savedGuardianId);
       setGuardianId(savedGuardianId);
       setIsRegisterOpen(false);
-      setSearch('');
-      setLevelFilter('');
-      setSessionFilter('');
-      setStatusFilter('');
-      setActiveTab('pending');
+      setSearchParams({ tab: 'pending' }, { replace: true });
       setSuccess(t('students.registration_submitted'));
-      await fetchStudents({ search: '', level_id: '', session_id: '', status: 'pending' });
       await fetchCounts();
       await fetchReferenceData();
     } catch (err) {
@@ -510,7 +531,7 @@ export default function StudentsPage() {
     students,
     total,
     loading,
-    error,
+    listError,
     success,
     levels,
     sections,
@@ -581,10 +602,6 @@ export default function StudentsPage() {
     selectedRegistrationGuardian,
     hasRole,
     formatDateWithPref,
-    setStudents,
-    setTotal,
-    setLoading,
-    setError,
     setSuccess,
     setLevels,
     setSections,
@@ -634,28 +651,31 @@ export default function StudentsPage() {
     setCounts,
     setFormStep,
     setPaymentType,
-    setFreeReason
+    setFreeReason,
+    totalPages,
+    page,
+    pageSize: PAGE_SIZE,
+    setPage,
+    canReadGuardians,
+    canReadPhotos: hasRole('admin', 'reception', 'teacher', 'parent', 'student'),
+    canManageStudents: hasRole('admin', 'reception'),
+    canReviewRegistrations: hasRole('admin'),
+    canViewProfile: hasRole('admin', 'reception', 'teacher', 'parent', 'student'),
   };
 
   return (
     <StudentsPageContext.Provider value={pageValue}>
     <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-brand-800 to-brand-900 rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-bold">{t('students.title')}</h2>
-          <p className="text-xs sm:text-sm text-brand-100 mt-1">{t('students.subtitle')}</p>
-        </div>
-        {hasRole('admin', 'reception') && (
-          <button
-            onClick={handleOpenRegister}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-brand-800 hover:bg-brand-50 rounded-xl text-sm font-semibold shadow-sm transition self-start sm:self-auto"
-          >
-            <UserPlus className="w-4 h-4" />
-            <span>{t('students.new_register')}</span>
-          </button>
+      <PageHeader
+        title={t('students.title')}
+        subtitle={t('students.subtitle')}
+        actions={hasRole('admin', 'reception') && (
+          <Button onClick={handleOpenRegister}>
+            <UserPlus className="w-4 h-4" aria-hidden="true" />
+            {t('students.new_register')}
+          </Button>
         )}
-      </div>
+      />
 
       {success && (
         <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-xl flex items-center justify-between">
@@ -667,13 +687,13 @@ export default function StudentsPage() {
         </div>
       )}
 
-      {error && (
-        <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center justify-between">
+      {actionError && (
+        <div className="p-3 bg-danger-soft border border-danger/30 text-danger-strong text-sm rounded-control flex items-center justify-between">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4" />
-            <span>{error}</span>
+            <span>{actionError}</span>
           </div>
-          <button onClick={() => setError('')}><X className="w-4 h-4 text-red-500" /></button>
+          <button onClick={() => setActionError('')} aria-label={t('common.close')}><X className="w-4 h-4" /></button>
         </div>
       )}
         <StudentFilters />

@@ -261,7 +261,13 @@
     "free_reason": "Reason for Free Request",
     "free_reason_hint": "The request stays pending until an admin approves it in Fees.",
     "next": "Next",
-    "back": "Back"
+    "back": "Back",
+    "search_placeholder": "Search by name, registration number, or guardian phone",
+    "all_levels": "All levels",
+    "all_sessions": "All sessions",
+    "all_statuses": "All statuses",
+    "no_students": "No students found",
+    "load_error": "Students could not be loaded."
   },
   "guardians": {
     "title": "Guardians & Family Links",

@@ -2,177 +2,178 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle, Edit, Eye, Power, User, XCircle } from 'lucide-react';
 import { PrivatePhoto } from '../../components/PrivatePhoto';
+import Button from '../../components/ui/Button';
+import Card from '../../components/ui/Card';
+import DataTable from '../../components/ui/DataTable';
+import EmptyState from '../../components/ui/EmptyState';
+import ErrorState from '../../components/ui/ErrorState';
+import LoadingState from '../../components/ui/LoadingState';
+import Pagination from '../../components/ui/Pagination';
+import StatusBadge from '../../components/ui/StatusBadge';
 import { useStudentsPage } from './StudentsPageContext';
 
+/** Photo when the role may read media, otherwise initials. */
+function StudentAvatar({ student, canReadPhotos }) {
+  const initials = (student.full_name || '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase();
+
+  return (
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-pill border border-neutral-200 bg-neutral-100 text-sm font-bold text-neutral-700">
+      {student.photo_url && canReadPhotos ? (
+        <PrivatePhoto
+          entity="students"
+          id={student.id}
+          alt={student.full_name}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <span aria-hidden="true">{initials || <User className="h-4 w-4" />}</span>
+      )}
+    </span>
+  );
+}
+
+/** Student registry: table from md up, cards on phones. */
 export default function StudentList() {
   const { t } = useTranslation();
   const {
-    students, loading, error, activeTab, hasRole,
-    handleOpenProfile, handleReviewRegistration, handleOpenEdit, handleToggleStatus,
+    students, total, pageSize, page, setPage, loading, listError,
+    activeTab, canReadPhotos, canViewProfile, canManageStudents, canReviewRegistrations,
+    handleOpenProfile, handleReviewRegistration, handleOpenEdit, handleToggleStatus, fetchStudents,
   } = useStudentsPage();
 
-  return (
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-start text-xs sm:text-sm">
-            <thead className="bg-gray-50 text-gray-500 border-b border-gray-200 uppercase text-[11px] font-bold">
-              <tr>
-                <th className="px-4 py-3 text-start">{t('students.id')}</th>
-                <th className="px-4 py-3 text-start">{t('students.picture')}</th>
-                <th className="px-4 py-3 text-start">{t('students.full_name')}</th>
-                <th className="px-4 py-3 text-start">{t('students.age')}</th>
-                <th className="px-4 py-3 text-start">{t('students.level')}</th>
-                <th className="px-4 py-3 text-start">{t('students.session')}</th>
-                <th className="px-4 py-3 text-start">{t('students.payment')}</th>
-                <th className="px-4 py-3 text-end">{t('common.actions')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {loading ? (
-                <tr>
-                  <td colSpan="8" className="px-4 py-8 text-center text-gray-500">
-                    {t('common.loading')}
-                  </td>
-                </tr>
-              ) : error ? (
-                <tr>
-                  <td colSpan="8" className="px-4 py-8 text-center text-red-700" role="alert">
-                    {error}
-                  </td>
-                </tr>
-              ) : students.length === 0 ? (
-                <tr>
-                  <td colSpan="8" className="px-4 py-8 text-center text-gray-500">
-                    {t('common.no_data')}
-                  </td>
-                </tr>
-              ) : (
-                students.map((stu) => (
-                  <tr
-                    key={stu.id}
-                    className={`hover:bg-gray-50/80 transition-colors ${
-                      stu.status === 'inactive' ? 'opacity-70' : ''
-                    }`}
-                  >
-                    <td className="px-4 py-3">
-                      <button
-                        onClick={() => handleOpenProfile(stu)}
-                        className="font-mono font-bold text-blue-700 hover:text-blue-900 hover:underline text-xs"
-                      >
-                        {stu.registration_number}
-                      </button>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="w-8 h-8 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center overflow-hidden">
-                        {stu.photo_url ? (
-                          <PrivatePhoto
-                            entity="students"
-                            id={stu.id}
-                            alt={stu.full_name}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <User className="w-4 h-4 text-gray-400" />
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="font-semibold text-gray-900 flex items-center gap-1.5 flex-wrap">
-                        <span>{stu.full_name}</span>
-                        {stu.status === 'pending' && (
-                          <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
-                            {t('common.pending')}
-                          </span>
-                        )}
-                        {stu.status === 'inactive' && (
-                          <span className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 text-[10px] font-bold">
-                            {t('common.inactive')}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-gray-700">{stu.age ?? '-'}</td>
-                    <td className="px-4 py-3 font-semibold text-gray-800">{stu.level_code}</td>
-                    <td className="px-4 py-3">
-                      <span className="inline-block px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-semibold whitespace-nowrap">
-                        {stu.session_name}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      {stu.free_status === 'approved' ? (
-                        <span className="inline-block px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
-                          {t('students.free')}
-                        </span>
-                      ) : stu.free_status === 'pending' ? (
-                        <span className="inline-block px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-semibold whitespace-nowrap">
-                          {t('students.free_pending')}
-                        </span>
-                      ) : (
-                        <span className="inline-block px-2 py-0.5 rounded-md bg-gray-50 text-gray-600 border border-gray-200 text-[11px] font-semibold">
-                          {t('students.payment_option')}
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-end">
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          onClick={() => handleOpenProfile(stu)}
-                          className="p-1.5 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 transition"
-                          title={t('students.view_profile')}
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                        </button>
-                        {activeTab === 'pending' ? (
-                          hasRole('admin') && (
-                            <>
-                              <button
-                                onClick={() => handleReviewRegistration(stu, 'approved')}
-                                className="p-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm"
-                                title={t('students.approve_registration')}
-                              >
-                                <CheckCircle className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                onClick={() => handleReviewRegistration(stu, 'rejected')}
-                                className="p-1.5 rounded-lg bg-red-600 text-white hover:bg-red-700 transition shadow-sm"
-                                title={t('students.reject_registration')}
-                              >
-                                <XCircle className="w-3.5 h-3.5" />
-                              </button>
-                            </>
-                          )
-                        ) : (
-                          hasRole('admin', 'reception') && (
-                            <>
-                              <button
-                                onClick={() => handleOpenEdit(stu)}
-                                className="p-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition shadow-sm"
-                                title={t('common.edit')}
-                              >
-                                <Edit className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                onClick={() => handleToggleStatus(stu)}
-                                className={`p-1.5 rounded-lg text-white transition shadow-sm ${
-                                  stu.status === 'active'
-                                    ? 'bg-red-600 hover:bg-red-700'
-                                    : 'bg-emerald-600 hover:bg-emerald-700'
-                                }`}
-                                title={stu.status === 'active' ? t('students.deactivate') : t('students.reactivate')}
-                              >
-                                <Power className="w-3.5 h-3.5" />
-                              </button>
-                            </>
-                          )
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+  const showActions = canViewProfile || (activeTab === 'pending' ? canReviewRegistrations : canManageStudents);
+
+  const renderActions = (student) => (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {canViewProfile && (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => handleOpenProfile(student)}
+          aria-label={`${t('students.view_profile')}: ${student.full_name}`}
+        >
+          <Eye className="h-4 w-4" aria-hidden="true" />
+        </Button>
+      )}
+      {activeTab === 'pending' && canReviewRegistrations && (
+        <>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => handleReviewRegistration(student, 'approved')}
+            aria-label={t('students.approve_registration')}
+          >
+            <CheckCircle className="h-4 w-4 text-success" aria-hidden="true" />
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => handleReviewRegistration(student, 'rejected')}
+            aria-label={t('students.reject_registration')}
+          >
+            <XCircle className="h-4 w-4 text-danger" aria-hidden="true" />
+          </Button>
+        </>
+      )}
+      {activeTab !== 'pending' && canManageStudents && (
+        <>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => handleOpenEdit(student)}
+            aria-label={t('common.edit')}
+          >
+            <Edit className="h-4 w-4" aria-hidden="true" />
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => handleToggleStatus(student)}
+            aria-label={student.status === 'active' ? t('students.deactivate') : t('students.reactivate')}
+          >
+            <Power className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </>
+      )}
+    </div>
+  );
+
+  const columns = [
+    {
+      key: 'student',
+      header: t('students.full_name'),
+      render: (student) => (
+        <div className="flex items-center gap-2">
+          <StudentAvatar student={student} canReadPhotos={canReadPhotos} />
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-neutral-900">{student.full_name}</p>
+            <p className="font-mono text-sm text-neutral-600">{student.registration_number}</p>
+          </div>
         </div>
-      </div>
+      ),
+    },
+    { key: 'level', header: t('students.level'), render: (student) => student.level_code || '—' },
+    { key: 'session', header: t('students.session'), render: (student) => student.session_name || '—' },
+    {
+      key: 'status',
+      header: t('common.status'),
+      render: (student) => <StatusBadge status={student.status} />,
+    },
+    ...(showActions
+      ? [{
+          key: 'actions',
+          header: t('common.actions'),
+          cardHidden: true,
+          render: renderActions,
+        }]
+      : []),
+  ];
+
+  if (loading) return <LoadingState rows={5} />;
+  if (listError) return <ErrorState message={listError} onRetry={fetchStudents} />;
+  if (!students.length) {
+    return <EmptyState title={t('students.no_students')} description={t('students.search_placeholder')} />;
+  }
+
+  return (
+    <div className="space-y-3">
+      <DataTable
+        columns={columns}
+        rows={students}
+        caption={t('students.title')}
+        renderCard={(student) => (
+          <Card padding="sm" className="space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2">
+                <StudentAvatar student={student} canReadPhotos={canReadPhotos} />
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-neutral-900">{student.full_name}</p>
+                  <p className="font-mono text-sm text-neutral-600">{student.registration_number}</p>
+                </div>
+              </div>
+              <StatusBadge status={student.status} />
+            </div>
+            <dl className="grid grid-cols-2 gap-2 text-sm">
+              <div>
+                <dt className="text-neutral-600">{t('students.level')}</dt>
+                <dd className="font-medium text-neutral-900">{student.level_code || '—'}</dd>
+              </div>
+              <div>
+                <dt className="text-neutral-600">{t('students.session')}</dt>
+                <dd className="font-medium text-neutral-900">{student.session_name || '—'}</dd>
+              </div>
+            </dl>
+            {showActions && renderActions(student)}
+          </Card>
+        )}
+      />
+      <Pagination page={page} limit={pageSize} total={total} onPageChange={setPage} />
+    </div>
   );
 }

@@ -14,8 +14,8 @@ export default function NoAccess() {
       className="bg-white border border-amber-200 rounded-2xl p-6 text-center space-y-2"
     >
       <ShieldAlert className="w-8 h-8 text-amber-600 mx-auto" />
-      <h2 className="text-base font-bold text-gray-900">{t('common.no_access_title')}</h2>
-      <p className="text-xs text-gray-500 max-w-md mx-auto">
+      <h2 className="text-base font-bold text-neutral-900">{t('common.no_access_title')}</h2>
+      <p className="text-xs text-neutral-600 max-w-md mx-auto">
         {t('common.no_access_message')}
       </p>
     </div>

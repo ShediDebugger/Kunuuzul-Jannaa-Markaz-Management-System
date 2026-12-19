@@ -261,7 +261,13 @@
     "free_reason": "Sababa Gaaffii Bilisaa",
     "free_reason_hint": "Gaaffiin kun hanga bulchaan ibsa kaffaltii keessatti mirkaneessutti eegaa tura.",
     "next": "Itti aanu",
-    "back": "Deebi'i"
+    "back": "Deebi'i",
+    "search_placeholder": "Maqaa, lakkoofsa galmee ykn bilbila maatii irratti barbaadi",
+    "all_levels": "Sadarkaa hunda",
+    "all_sessions": "Yeroo hunda",
+    "all_statuses": "Haala hunda",
+    "no_students": "Barataan hin argamne",
+    "load_error": "Barattoonni hin fe'amne."
   },
   "guardians": {
     "title": "Maatii fi Wabii Barattootaa",
