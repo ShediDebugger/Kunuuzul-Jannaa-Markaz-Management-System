@@ -13,7 +13,7 @@ import { canAccessRoute, getLandingRoute } from './config/roleNavigation';
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const UsersPage = lazy(() => import('./pages/UsersPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
-const StudentsPage = lazy(() => import('./pages/StudentsPage'));
+const StudentsPage = lazy(() => import('./pages/students/StudentsPage'));
 const GuardiansPage = lazy(() => import('./pages/GuardiansPage'));
 const ClassesPage = lazy(() => import('./pages/ClassesPage'));
 const TeachersPage = lazy(() => import('./pages/TeachersPage'));
