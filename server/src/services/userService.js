@@ -1,5 +1,6 @@
 const bcrypt = require('bcrypt');
 const pool = require('../config/db');
+const { BCRYPT_SALT_ROUNDS } = require('../config/security');
 const { logAudit } = require('./auditService');
 
 /**
@@ -75,7 +76,7 @@ const createUser = async (userData, adminUserId, ipAddress) => {
     throw { status: 409, message: 'Username is already taken' };
   }
 
-  const password_hash = await bcrypt.hash(password, 10);
+  const password_hash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
 
   const [result] = await pool.query(
     'INSERT INTO users (username, password_hash, full_name, role, status) VALUES (?, ?, ?, ?, ?)',
@@ -151,7 +152,7 @@ const updateUser = async (id, updateData, adminUserId, ipAddress) => {
 const resetPassword = async (id, newPassword, adminUserId, ipAddress) => {
   await getUserById(id); // Ensure user exists
 
-  const password_hash = await bcrypt.hash(newPassword, 10);
+  const password_hash = await bcrypt.hash(newPassword, BCRYPT_SALT_ROUNDS);
   await pool.query(
     'UPDATE users SET password_hash = ?, failed_attempts = 0, locked_until = NULL WHERE id = ?',
     [password_hash, id]
