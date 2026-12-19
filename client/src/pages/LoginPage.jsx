@@ -1,17 +1,20 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Eye, EyeOff, Lock, User, AlertCircle, BookOpen, Globe, Calendar as CalendarIcon } from 'lucide-react';
+import { AlertCircle, BookOpen, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useSettings } from '../context/SettingsContext';
-import { CALENDAR_TYPES } from '../utils/calendar';
+import Button from '../components/ui/Button';
+import Card from '../components/ui/Card';
+import FormField from '../components/ui/FormField';
+import Input from '../components/ui/Input';
+import CalendarSwitch from '../components/ui/CalendarSwitch';
+import LanguageSwitch from '../components/ui/LanguageSwitch';
 
 export default function LoginPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
-  const { calendar, setCalendar } = useSettings();
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -39,121 +42,84 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-gray-50 flex flex-col justify-center py-8 px-4 sm:px-6 lg:px-8">
-      {/* Top Controls: Language & Calendar Switchers */}
-      <div className="absolute top-4 end-4 flex items-center gap-2">
-        <div className="flex items-center gap-1 bg-white border border-gray-200 rounded-lg px-2 py-1 text-xs shadow-sm">
-          <CalendarIcon className="w-3.5 h-3.5 text-gray-500" />
-          <select
-            value={calendar}
-            onChange={(e) => setCalendar(e.target.value)}
-            className="bg-transparent text-gray-700 font-medium focus:outline-none cursor-pointer"
-          >
-            <option value={CALENDAR_TYPES.ETHIOPIAN}>{t('calendar.ethiopian')}</option>
-            <option value={CALENDAR_TYPES.HIJRI}>{t('calendar.hijri')}</option>
-            <option value={CALENDAR_TYPES.GREGORIAN}>{t('calendar.gregorian')}</option>
-          </select>
-        </div>
-
-        <div className="flex items-center gap-1 bg-white border border-gray-200 rounded-lg px-2 py-1 text-xs shadow-sm">
-          <Globe className="w-3.5 h-3.5 text-gray-500" />
-          <select
-            value={i18n.language}
-            onChange={(e) => i18n.changeLanguage(e.target.value)}
-            className="bg-transparent text-gray-700 font-medium focus:outline-none cursor-pointer"
-          >
-            <option value="en">English</option>
-            <option value="ar">العربية</option>
-            <option value="om">Afaan Oromoo</option>
-          </select>
-        </div>
+    <div className="flex min-h-screen flex-col bg-neutral-50">
+      <div className="flex flex-wrap items-center justify-end gap-2 p-4">
+        <CalendarSwitch />
+        <LanguageSwitch />
       </div>
 
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="flex justify-center mb-2">
-          <div className="w-14 h-14 rounded-2xl bg-brand-700 text-white flex items-center justify-center shadow-lg shadow-brand-700/20">
-            <BookOpen className="w-8 h-8" />
-          </div>
-        </div>
-        <h2 className="text-center text-2xl font-extrabold text-gray-900 tracking-tight">
-          {t('app.name')}
-        </h2>
-        <p className="mt-1 text-center text-xs text-gray-600">
-          {t('app.sub_title')}
-        </p>
-      </div>
-
-      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-6 shadow-sm border border-gray-200 rounded-2xl sm:px-10">
-          <div className="mb-6">
-            <h3 className="text-lg font-bold text-gray-900">{t('auth.title')}</h3>
-            <p className="text-xs text-gray-500">{t('auth.subtitle')}</p>
-          </div>
-
-          {error && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl flex items-start gap-2 text-red-700 text-xs">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
+      <main className="flex flex-1 items-center justify-center px-4 pb-12">
+        <div className="w-full max-w-md space-y-6">
+          <div className="text-center">
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-800 text-white shadow-soft">
+              <BookOpen aria-hidden="true" className="h-8 w-8" />
             </div>
-          )}
+            <h1 className="text-2xl font-extrabold tracking-tight text-neutral-900">
+              {t('app.name')}
+            </h1>
+            <p className="mt-1 text-sm text-neutral-600">{t('app.sub_title')}</p>
+          </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">
-                {t('auth.username')}
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none text-gray-400">
-                  <User className="w-4 h-4" />
-                </div>
-                <input
-                  type="text"
-                  required
+          <Card padding="lg">
+            <div className="mb-6 text-start">
+              <h2 className="text-lg font-bold text-neutral-900">{t('auth.title')}</h2>
+              <p className="text-sm text-neutral-600">{t('auth.subtitle')}</p>
+            </div>
+
+            {error && (
+              <div
+                role="alert"
+                className="mb-4 flex items-start gap-2 rounded-control border border-danger/30 bg-danger-soft p-3 text-sm text-danger-strong"
+              >
+                <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <FormField id="login-username" label={t('auth.username')} required>
+                <Input
+                  autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder={t('auth.username_placeholder')}
-                  className="w-full ps-9 pe-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">
-                {t('auth.password')}
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none text-gray-400">
-                  <Lock className="w-4 h-4" />
-                </div>
-                <input
-                  type={showPassword ? 'text' : 'password'}
                   required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={t('auth.password_placeholder')}
-                  className="w-full ps-9 pe-10 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 end-0 pe-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
+              </FormField>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-2.5 px-4 bg-brand-700 hover:bg-brand-800 text-white font-semibold rounded-xl text-sm shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? t('auth.logging_in') : t('auth.sign_in')}
-            </button>
-          </form>
+              <FormField id="login-password" label={t('auth.password')} required>
+                <div className="relative">
+                  <Input
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={t('auth.password_placeholder')}
+                    className="pe-12"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((visible) => !visible)}
+                    aria-label={t(showPassword ? 'auth.hide_password' : 'auth.show_password')}
+                    className="absolute inset-y-0 end-0 flex min-h-tap min-w-tap items-center justify-center text-neutral-500 hover:text-neutral-700"
+                  >
+                    {showPassword ? (
+                      <EyeOff aria-hidden="true" className="h-4 w-4" />
+                    ) : (
+                      <Eye aria-hidden="true" className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              </FormField>
 
+              <Button type="submit" loading={loading} className="w-full">
+                {loading ? t('auth.logging_in') : t('auth.sign_in')}
+              </Button>
+            </form>
+          </Card>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
