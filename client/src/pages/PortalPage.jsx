@@ -46,7 +46,6 @@ export default function PortalPage() {
           setStudentData(res.data);
         }
       } catch (err) {
-        console.error('Failed to load portal data:', err);
       } finally {
         setLoading(false);
       }
@@ -66,6 +65,7 @@ export default function PortalPage() {
   const children = parentData?.children || [];
   const activeChild = children[selectedChildIndex] || children[0];
   const guardian = parentData?.guardian;
+  const attendanceHasRecords = Boolean(activeChild?.attendance?.has_records);
 
   return (
     <div className="space-y-6">
@@ -196,10 +196,14 @@ export default function PortalPage() {
               </div>
               <div>
                 <span className="text-3xl font-black text-teal-950 block font-mono">
-                  {activeChild.attendance?.rate_percentage || 100}%
+                  {attendanceHasRecords
+                    ? `${activeChild.attendance.rate_percentage}%`
+                    : t('portal.no_attendance_records')}
                 </span>
                 <span className="text-xs text-teal-800 font-medium block mt-1">
-                  Excellent classroom regularity
+                  {attendanceHasRecords
+                    ? t('portal.attendance_rate_based_on_records')
+                    : t('portal.attendance_not_recorded_yet')}
                 </span>
               </div>
               <div className="pt-2 border-t border-teal-200/60 flex items-center justify-between text-xs text-teal-800 font-medium">
@@ -234,15 +238,11 @@ export default function PortalPage() {
                 <CreditCard className="w-5 h-5 text-amber-700" />
               </div>
               <div>
-                <span className="text-2xl font-black text-amber-950 block font-mono">
-                  {activeChild.fees?.is_up_to_date ? '0.00 ETB' : '400.00 ETB'}
+                <span className="text-lg font-black text-amber-950 block">
+                  {t('portal.balance_unavailable')}
                 </span>
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold mt-1 ${
-                  activeChild.fees?.is_up_to_date
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-amber-100 text-amber-800'
-                }`}>
-                  {activeChild.fees?.is_up_to_date ? t('portal.up_to_date') : t('portal.balance_pending')}
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold mt-1 bg-amber-100 text-amber-800">
+                  {t('portal.balance_unavailable')}
                 </span>
               </div>
               <div className="pt-2 border-t border-amber-200/60 text-[11px] text-amber-800 font-medium truncate">

@@ -45,7 +45,7 @@ export default function SupportersPage() {
     amount: '',
     donation_date: new Date().toISOString().split('T')[0],
     method: 'cash',
-    purpose: 'Hifzi Students Dormitory Wing',
+    purpose: 'General Markaz Fund',
     note: '',
   });
 
@@ -61,7 +61,6 @@ export default function SupportersPage() {
       setAchievements(achRes.data.achievements || {});
       setProjects(achRes.data.active_projects || []);
     } catch (err) {
-      console.error('Failed to load supporters data:', err);
     } finally {
       setLoading(false);
     }
@@ -84,7 +83,7 @@ export default function SupportersPage() {
         amount: '',
         donation_date: new Date().toISOString().split('T')[0],
         method: 'cash',
-        purpose: 'Hifzi Students Dormitory Wing',
+        purpose: 'General Markaz Fund',
         note: '',
       });
       loadData();
@@ -370,9 +369,6 @@ export default function SupportersPage() {
                   onChange={(e) => setFormData({ ...formData, purpose: e.target.value })}
                   className="w-full px-3.5 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-500 font-semibold text-gray-800"
                 >
-                  <option value="Hifzi Students Dormitory Wing">Hifzi Students Dormitory Wing</option>
-                  <option value="Mushaf Printing & Quran Library">Mushaf Printing & Quran Library</option>
-                  <option value="Needy Students Sponsorship (Iftaam)">Needy Students Sponsorship (Iftaam)</option>
                   <option value="General Markaz Fund">General Markaz Fund</option>
                 </select>
               </div>

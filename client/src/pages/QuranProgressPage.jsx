@@ -82,7 +82,6 @@ export default function QuranProgressPage() {
         setSections(list);
         if (list.length > 0) setSelectedSection(list[0].id);
       } catch (err) {
-        console.error('Failed to load sections:', err);
       }
     }
     loadSections();
@@ -96,7 +95,6 @@ export default function QuranProgressPage() {
       const res = await api.quranProgress.getSectionProgress(selectedSection);
       setStudentsProgress(res.data.students || []);
     } catch (err) {
-      console.error('Failed to load section progress:', err);
     } finally {
       setLoading(false);
     }

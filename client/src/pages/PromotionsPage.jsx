@@ -44,7 +44,6 @@ export default function PromotionsPage() {
       const res = await api.promotions.getProposal();
       setProposals(res.data.proposals || []);
     } catch (err) {
-      console.error('Failed to load promotion proposals:', err);
     } finally {
       setLoading(false);
     }
@@ -57,7 +56,6 @@ export default function PromotionsPage() {
       const res = await api.promotions.getHistory();
       setHistory(res.data.history || []);
     } catch (err) {
-      console.error('Failed to load promotion history:', err);
     } finally {
       setLoading(false);
     }
