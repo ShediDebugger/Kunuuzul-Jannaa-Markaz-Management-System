@@ -31,7 +31,7 @@ export default function Navbar({ onToggleSidebar }) {
 
         <div className="min-w-0 flex-1 text-start">
           <p className="truncate text-base font-bold text-brand-900">{t('app.name')}</p>
-          <p className="hidden truncate text-sm text-neutral-500 sm:block">{t('app.sub_title')}</p>
+          <p className="hidden truncate text-sm text-neutral-600 sm:block">{t('app.sub_title')}</p>
         </div>
 
         <div className="hidden items-center gap-2 sm:flex">

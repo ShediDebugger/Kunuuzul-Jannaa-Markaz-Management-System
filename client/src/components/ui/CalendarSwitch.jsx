@@ -20,7 +20,7 @@ export default function CalendarSwitch({ showIcon = true, className }) {
 
   return (
     <div className={cn('flex min-w-0 items-center gap-1', className)}>
-      {showIcon && <CalendarDays aria-hidden="true" className="h-4 w-4 shrink-0 text-neutral-500" />}
+      {showIcon && <CalendarDays aria-hidden="true" className="h-4 w-4 shrink-0 text-neutral-600" />}
       <Select
         aria-label={t('calendar.switch_label')}
         value={calendar}

@@ -18,7 +18,7 @@ export default function LanguageSwitch({ showIcon = true, className }) {
 
   return (
     <div className={cn('flex min-w-0 items-center gap-1', className)}>
-      {showIcon && <Globe aria-hidden="true" className="h-4 w-4 shrink-0 text-neutral-500" />}
+      {showIcon && <Globe aria-hidden="true" className="h-4 w-4 shrink-0 text-neutral-600" />}
       <Select
         aria-label={t('languages.switch_label')}
         value={current}

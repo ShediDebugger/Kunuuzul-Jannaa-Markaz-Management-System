@@ -53,7 +53,7 @@ export default function DataTable({
                     .filter((column) => !column.cardHidden)
                     .map((column) => (
                       <div key={column.key} className="flex items-start justify-between gap-3">
-                        <dt className="text-sm font-semibold text-neutral-500">{column.header}</dt>
+                        <dt className="text-sm font-semibold text-neutral-600">{column.header}</dt>
                         <dd className="text-end text-base text-neutral-900">
                           {column.render ? column.render(row) : row[column.key]}
                         </dd>

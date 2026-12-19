@@ -21,7 +21,7 @@ const Select = React.forwardRef(function Select({ className, children, invalid, 
       </select>
       <ChevronDown
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 end-3 my-auto h-4 w-4 text-neutral-500"
+        className="pointer-events-none absolute inset-y-0 end-3 my-auto h-4 w-4 text-neutral-600"
       />
     </div>
   );

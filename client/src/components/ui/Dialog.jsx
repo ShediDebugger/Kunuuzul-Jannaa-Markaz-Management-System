@@ -118,7 +118,7 @@ export default function Dialog({
             type="button"
             onClick={onCancel}
             aria-label={t('common.close')}
-            className="inline-flex min-h-tap min-w-tap items-center justify-center rounded-control text-neutral-500 hover:bg-neutral-100"
+            className="inline-flex min-h-tap min-w-tap items-center justify-center rounded-control text-neutral-600 hover:bg-neutral-100"
           >
             <X aria-hidden="true" className="h-5 w-5" />
           </button>

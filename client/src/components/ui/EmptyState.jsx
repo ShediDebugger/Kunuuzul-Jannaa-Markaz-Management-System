@@ -23,7 +23,7 @@ export default function EmptyState({ title, description, icon: Icon = Inbox, act
         className
       )}
     >
-      <Icon aria-hidden="true" className="h-8 w-8 text-neutral-400" />
+      <Icon aria-hidden="true" className="h-8 w-8 text-neutral-600" />
       <p className="text-base font-semibold text-neutral-800">{title ?? t('common.no_data')}</p>
       {description && <p className="max-w-sm text-sm text-neutral-600">{description}</p>}
       {action}

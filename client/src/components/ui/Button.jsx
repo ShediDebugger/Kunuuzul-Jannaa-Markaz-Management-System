@@ -6,7 +6,7 @@ const BASE =
   'inline-flex items-center justify-center gap-2 rounded-control font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
 
 const VARIANTS = {
-  primary: 'bg-brand-800 text-white hover:bg-brand-900 focus-visible:ring-brand-700',
+  primary: 'bg-brand-700 text-white hover:bg-brand-800 focus-visible:ring-brand-700',
   secondary:
     'border border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-100 focus-visible:ring-brand-700',
   ghost: 'text-neutral-700 hover:bg-neutral-100 focus-visible:ring-brand-700',
