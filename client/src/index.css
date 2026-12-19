@@ -3,11 +3,16 @@
 @tailwind utilities;
 
 @layer base {
-  html[dir="rtl"] {
-    font-family: 'Amiri', serif, system-ui;
+  html {
+    font-family: theme('fontFamily.sans');
   }
 
-  html[dir="ltr"] {
-    font-family: 'Inter', system-ui, sans-serif;
+  /* Arabic UI text uses Noto Sans Arabic; Latin text keeps Inter. */
+  html[lang='ar'] {
+    font-family: theme('fontFamily.arabic');
+  }
+
+  body {
+    @apply bg-neutral-50 text-neutral-900 text-base antialiased;
   }
 }
