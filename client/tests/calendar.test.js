@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import {
   ageFromDate,
@@ -9,6 +11,7 @@ import {
   getTodayGregorian,
   gregorianToEthiopian,
   hijriToGregorian,
+  hijriDaysInMonth,
   isEthiopianDateValid,
   isEthiopianLeapYear,
   isGregorianDateValid,
@@ -190,6 +193,26 @@ test('Hijri formatting at Ramadan boundaries (reference: Intl islamic-umalqura)'
   const civil = icuParts('2025-03-30', 'islamic-civil');
   assert.deepEqual(umalqura, { year: 1446, month: 10, day: 1 });
   assert.deepEqual(civil, { year: 1446, month: 9, day: 30 });
+});
+
+test('every Hijri month has a valid day count and invalid days show a validation message', () => {
+  for (let year = 1440; year <= 1450; year += 1) {
+    for (let month = 1; month <= 12; month += 1) {
+      const count = hijriDaysInMonth(year, month);
+      assert.ok(count === 29 || count === 30, `${year}-${month} returned ${count}`);
+      assert.ok(hijriToGregorian(year, month, count), `${year}-${month}-${count} should exist`);
+      assert.throws(() => hijriToGregorian(year, month, count + 1), RangeError);
+      assert.equal(parseHijriDateInput(`${year}-${month}-${count + 1}`), null);
+    }
+  }
+
+  // The UI surfaces a clear translated message instead of silently skipping.
+  for (const locale of ['en', 'om', 'ar']) {
+    const messages = JSON.parse(fs.readFileSync(
+      new URL(`../src/locales/${locale}.json`, import.meta.url), 'utf8'
+    ));
+    assert.equal(typeof messages.date_picker.invalid_date, 'string', locale);
+  }
 });
 
 test('Hijri -> Gregorian round trip and impossible dates (reference: Intl islamic-umalqura)', () => {

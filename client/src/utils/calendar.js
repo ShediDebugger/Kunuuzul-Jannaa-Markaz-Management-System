@@ -180,6 +180,26 @@ export const hijriToGregorian = (year, month, day) => {
   throw new RangeError('Invalid Hijri date');
 };
 
+/**
+ * Number of days in a Hijri month (Umm al-Qura), between 29 and 30.
+ * Only a RangeError from hijriToGregorian means "day does not exist"; any
+ * other error is a real failure and must propagate.
+ *
+ * @param {number} year Hijri year
+ * @param {number} month Hijri month 1-12
+ * @returns {29|30}
+ */
+export const hijriDaysInMonth = (year, month) => {
+  for (let day = 30; day >= 1; day -= 1) {
+    try {
+      if (hijriToGregorian(year, month, day)) return day === 30 ? 30 : 29;
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+    }
+  }
+  return 29;
+};
+
 export const parseHijriDateInput = (value) => {
   if (typeof value !== 'string' || !/^\d{1,4}-\d{1,2}-\d{1,2}$/.test(value)) return null;
   const [year, month, day] = value.split('-').map(Number);

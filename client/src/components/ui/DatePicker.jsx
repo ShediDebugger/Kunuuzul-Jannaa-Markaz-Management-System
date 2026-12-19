@@ -12,6 +12,7 @@ import {
   ageFromDate,
   estimateBirthDateFromAge,
   gregorianToEthiopian,
+  hijriDaysInMonth,
   hijriToGregorian,
   isEthiopianDateValid,
   isGregorianDateValid,
@@ -168,16 +169,7 @@ export default function DatePicker({
       if (month === 13) return isEthiopianDateValid(year, 13, 6) ? 6 : 5;
       return 30;
     }
-    if (calendar === CALENDAR_TYPES.HIJRI) {
-      for (let day = 30; day >= 1; day -= 1) {
-        try {
-          if (hijriToGregorian(year, month, day)) return day;
-        } catch {
-          // That day does not exist in this Hijri month; try the previous one.
-        }
-      }
-      return 29;
-    }
+    if (calendar === CALENDAR_TYPES.HIJRI) return hijriDaysInMonth(year, month);
     return new Date(Date.UTC(year, month, 0)).getUTCDate();
   };
 
