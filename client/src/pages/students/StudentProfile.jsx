@@ -1,127 +1,146 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, AlertTriangle, History, X } from 'lucide-react';
-import { PhotoField, PrivatePhoto } from '../../components/PrivatePhoto';
-import NameFields from './NameFields';
+import { History, X } from 'lucide-react';
+import Button from '../../components/ui/Button';
+import Card from '../../components/ui/Card';
+import EmptyState from '../../components/ui/EmptyState';
+import NoAccess from '../../components/NoAccess';
+import StatusBadge from '../../components/ui/StatusBadge';
+import { PrivatePhoto } from '../../components/PrivatePhoto';
 import { useStudentsPage } from './StudentsPageContext';
 
+const TABS = [
+  { key: 'information', labelKey: 'students.tab_information' },
+  { key: 'guardian', labelKey: 'students.tab_guardian' },
+  { key: 'history', labelKey: 'students.history' },
+];
+
+/** Read-only student profile with tabs; the backend still enforces access. */
 export default function StudentProfile() {
   const { t } = useTranslation();
   const {
-    isRegisterOpen, setIsRegisterOpen, isEditOpen, setIsEditOpen,
-    isProfileOpen, setIsProfileOpen, selectedStudent,
-    formId, firstName, middleName, lastName, sex, setSex, dob, setDob,
-    setFirstName, setMiddleName, setLastName,
-    levelId, setLevelId, sectionId, setSectionId, sessionId, setSessionId,
-    originalSessionId, sessionChangeReason, setSessionChangeReason,
-    isBoarding, setIsBoarding, supportType, setSupportType,
-    guardianId, setGuardianId, newGuardianFirstName, newGuardianMiddleName,
-    newGuardianLastName, newGuardianPhone, newGuardianHomeNumber, newGuardianPhotoData,
-    studentHomeNumber, setStudentHomeNumber, studentPhotoData, setStudentPhotoData,
-    studentPhotoUrl, isNewGuardian, setIsNewGuardian, kebele, setKebele,
-    specificPlace, setSpecificPlace, currentJuz, setCurrentJuz,
-    customRegNumber, formError, setFormError, duplicateWarning, isSubmitting,
-    formStep, goToStep, paymentType, setPaymentType, freeReason, setFreeReason,
-    handleRegisterSubmit, handleUpdateStudent, handleScheduleSessionChange,
-    sections, sessions, guardians, selectedRegistrationGuardian,
-    hasRole, formatDateWithPref, fullName,
+    isProfileOpen, setIsProfileOpen, selectedStudent, hasRole, canReadPhotos,
+    formatDateWithPref,
   } = useStudentsPage();
+  const [tab, setTab] = useState('information');
+
+  if (!isProfileOpen || !selectedStudent) return null;
+
+  const student = selectedStudent;
+  const canSeeExtras = hasRole('admin', 'teacher', 'parent', 'student');
+  const canSeePayments = hasRole('admin', 'parent');
+  const tabs = [
+    ...TABS,
+    ...(canSeeExtras ? [
+      { key: 'attendance', labelKey: 'nav.attendance' },
+      { key: 'quran', labelKey: 'nav.quran_progress' },
+      { key: 'grades', labelKey: 'nav.grades' },
+    ] : []),
+    ...(canSeePayments ? [{ key: 'payments', labelKey: 'nav.fees' }] : []),
+  ];
+
+  const Info = ({ label, value }) => (
+    <div className="rounded-control bg-neutral-50 p-3">
+      <p className="text-sm text-neutral-600">{label}</p>
+      <p className="mt-1 break-words text-base font-semibold text-neutral-900">{value || '—'}</p>
+    </div>
+  );
+
   return (
-    <>
-      {/* Student Profile & Audit History Modal */}
-      {isProfileOpen && selectedStudent && (
-        <div className="fixed inset-0 z-50 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl border border-gray-200 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-              <div>
-                <h3 className="text-lg font-bold text-gray-900">{selectedStudent.full_name}</h3>
-                <p className="text-xs text-brand-800 font-mono font-bold">
-                  {selectedStudent.registration_number}
-                </p>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-neutral-900/50 sm:items-center sm:p-4">
+      <Card className="flex max-h-[95vh] w-full max-w-xl flex-col overflow-hidden rounded-b-none sm:rounded-card">
+        <div className="flex items-start justify-between gap-3 border-b border-neutral-200 p-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-pill border border-neutral-200 bg-brand-50 text-lg font-bold text-brand-800">
+              {student.photo_url && canReadPhotos ? (
+                <PrivatePhoto entity="students" id={student.id} alt={student.full_name} className="h-full w-full object-cover" />
+              ) : (
+                <span aria-hidden="true">{(student.full_name || '').charAt(0)}</span>
+              )}
+            </span>
+            <div className="min-w-0 text-start">
+              <h2 className="truncate text-xl font-semibold text-neutral-900">{student.full_name}</h2>
+              <p className="font-mono text-sm tabular-nums text-neutral-600">{student.registration_number}</p>
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <StatusBadge status={student.status} />
+                <span className="text-sm text-neutral-600">{student.level_name} ({student.level_code})</span>
+                <span className="text-sm text-neutral-600">{student.session_name}</span>
               </div>
-              <button onClick={() => setIsProfileOpen(false)} className="text-gray-400 hover:text-gray-600">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {selectedStudent.photo_url && (
-              <PrivatePhoto
-                entity="students"
-                id={selectedStudent.id}
-                alt={selectedStudent.full_name}
-                className="mt-4 h-24 w-24 rounded-full object-cover"
-              />
-            )}
-            <div className="grid grid-cols-2 gap-3 py-4 text-xs">
-              <div className="p-3 bg-gray-50 rounded-xl">
-                <span className="text-gray-400 font-medium">Level & Track</span>
-                <div className="font-bold text-gray-900 mt-0.5">
-                  {selectedStudent.level_name} ({selectedStudent.level_code})
-                </div>
-                <div className="text-[11px] text-gray-500">{selectedStudent.track}</div>
-              </div>
-
-              <div className="p-3 bg-gray-50 rounded-xl">
-                <span className="text-gray-400 font-medium">Section & Session</span>
-                <div className="font-bold text-gray-900 mt-0.5">
-                  {selectedStudent.section_name || t('students.unassigned')}
-                </div>
-                <div className="text-[11px] text-gray-500">{selectedStudent.session_name}</div>
-              </div>
-
-              <div className="p-3 bg-gray-50 rounded-xl">
-                <span className="text-gray-400 font-medium">Current Juz</span>
-                <div className="font-bold text-emerald-800 text-sm mt-0.5">
-                  Juz {selectedStudent.current_juz} / 30
-                </div>
-              </div>
-
-              <div className="p-3 bg-gray-50 rounded-xl">
-                <span className="text-gray-400 font-medium">Guardian</span>
-                <div className="font-bold text-gray-900 mt-0.5">{selectedStudent.guardian_name}</div>
-                <div className="text-[11px] text-gray-500 font-mono">{selectedStudent.guardian_phone}</div>
-              </div>
-              <div className="p-3 bg-gray-50 rounded-xl">
-                <span className="text-gray-400 font-medium">{t('students.home_number')}</span>
-                <div className="font-bold text-gray-900 mt-0.5">{selectedStudent.home_number || '-'}</div>
-              </div>
-            </div>
-
-            {/* Audit History (Manual M15 requirement) */}
-            <div className="mt-2 pt-3 border-t border-gray-100">
-              <div className="flex items-center gap-2 font-bold text-xs text-gray-800 uppercase tracking-wider mb-2">
-                <History className="w-4 h-4 text-gray-500" />
-                <span>{t('students.history')}</span>
-              </div>
-              <div className="space-y-2 max-h-48 overflow-y-auto">
-                {selectedStudent.audit_history?.map((log, idx) => (
-                  <div key={idx} className="p-2.5 bg-gray-50 rounded-lg text-[11px] border border-gray-100">
-                    <div className="flex items-center justify-between text-gray-700 font-semibold">
-                      <span>{log.action}</span>
-                      <span className="text-gray-400 text-[10px]">
-                        {formatDateWithPref(log.created_at)}
-                      </span>
-                    </div>
-                    <div className="text-gray-500 text-[10px] mt-0.5">
-                      By: {log.actor_name || log.username || 'System'}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex justify-end pt-4 border-t border-gray-100 mt-4">
-              <button
-                type="button"
-                onClick={() => setIsProfileOpen(false)}
-                className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold"
-              >
-                {t('common.close')}
-              </button>
             </div>
           </div>
+          <Button variant="ghost" size="sm" aria-label={t('common.close')} onClick={() => setIsProfileOpen(false)}>
+            <X aria-hidden="true" className="h-5 w-5" />
+          </Button>
         </div>
-      )}
-    </>
+
+        <div className="flex gap-1 overflow-x-auto border-b border-neutral-200 px-4 py-2 text-sm">
+          {tabs.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => setTab(item.key)}
+              aria-current={tab === item.key ? 'page' : undefined}
+              className={`min-h-tap whitespace-nowrap rounded-control px-3 font-semibold transition-colors ${
+                tab === item.key ? 'bg-brand-50 text-brand-900' : 'text-neutral-600 hover:bg-neutral-100'
+              }`}
+            >
+              {t(item.labelKey)}
+            </button>
+          ))}
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+          {tab === 'information' && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Info label={t('students.level_track')} value={`${student.level_name || ''} (${student.level_code || ''}) - ${student.track || ''}`} />
+              <Info label={t('students.section_session')} value={`${student.section_name || t('students.unassigned')} - ${student.session_name || ''}`} />
+              <Info label={t('students.current_juz')} value={`${t('students.juz_value', { juz: student.current_juz })}`} />
+              <Info label={t('students.reg_date')} value={student.registration_date ? formatDateWithPref(student.registration_date) : ''} />
+              <Info label={t('students.home_number')} value={student.home_number} />
+              <Info label={t('students.kebele')} value={student.kebele} />
+              <Info label={t('students.specific_place')} value={student.specific_place} />
+              <p className="col-span-full text-sm text-neutral-600">{t('students.juz_note')}</p>
+            </div>
+          )}
+
+          {tab === 'guardian' && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Info label={t('students.guardian_name')} value={student.guardian_name} />
+              <Info label={t('students.guardian_phone')} value={student.guardian_phone} />
+            </div>
+          )}
+
+          {tab === 'history' && (
+            <div className="space-y-2">
+              {!student.audit_history?.length && <EmptyState title={t('students.no_history')} />}
+              {student.audit_history?.map((log, index) => (
+                <div key={index} className="rounded-control border border-neutral-200 bg-white p-3 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-neutral-900">{log.action} · {log.table_name}</span>
+                    <time className="text-sm text-neutral-600">{formatDateWithPref(log.created_at)}</time>
+                  </div>
+                  <p className="mt-1 text-sm text-neutral-600">
+                    {t('students.history_by', { actor: log.actor_name || log.username || t('students.system_actor') })}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {['attendance', 'quran', 'grades', 'payments'].includes(tab) && (
+            <EmptyState
+              icon={tab === 'history' ? History : undefined}
+              title={t('students.tab_data_elsewhere', { tab: t(tabs.find((item) => item.key === tab)?.labelKey || '') })}
+            />
+          )}
+        </div>
+
+        <div className="border-t border-neutral-200 p-4 text-end">
+          <Button variant="secondary" onClick={() => setIsProfileOpen(false)}>{t('common.close')}</Button>
+        </div>
+      </Card>
+    </div>
   );
 }
+
+export { NoAccess };

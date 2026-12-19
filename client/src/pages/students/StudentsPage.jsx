@@ -113,6 +113,7 @@ export default function StudentsPage() {
   const [customRegNumber, setCustomRegNumber] = useState('');
 
   const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [duplicateWarning, setDuplicateWarning] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -260,7 +261,7 @@ export default function StudentsPage() {
 
   const handleOpenEdit = (student) => {
     setFormId(student.id);
-    setFirstName(student.first_name || '');
+    setFirstName(student.first_name || student.full_name?.split(/\s+/)[0] || '');
     setMiddleName(student.middle_name || '');
     setLastName(student.last_name || '');
     setSex(student.sex);
@@ -442,6 +443,11 @@ export default function StudentsPage() {
       await fetchCounts();
       await fetchReferenceData();
     } catch (err) {
+      setFieldErrors(Object.fromEntries(
+        (Array.isArray(err.errors) ? err.errors : [])
+          .filter((item) => item.field)
+          .map((item) => [item.field, item.message])
+      ));
       setFormError(err.message || 'Failed to register student');
     } finally {
       setIsSubmitting(false);
@@ -481,6 +487,11 @@ export default function StudentsPage() {
       setSuccess('Student details updated successfully (audit logged).');
       fetchStudents();
     } catch (err) {
+      setFieldErrors(Object.fromEntries(
+        (Array.isArray(err.errors) ? err.errors : [])
+          .filter((item) => item.field)
+          .map((item) => [item.field, item.message])
+      ));
       setFormError(err.message || 'Failed to update student');
     } finally {
       setIsSubmitting(false);
@@ -576,6 +587,7 @@ export default function StudentsPage() {
     currentJuz,
     customRegNumber,
     formError,
+    fieldErrors,
     duplicateWarning,
     isSubmitting,
     activeTab,
@@ -645,6 +657,7 @@ export default function StudentsPage() {
     setCurrentJuz,
     setCustomRegNumber,
     setFormError,
+    setFieldErrors,
     setDuplicateWarning,
     setIsSubmitting,
     setActiveTab,

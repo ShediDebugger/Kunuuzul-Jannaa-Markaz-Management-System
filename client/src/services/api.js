@@ -63,7 +63,9 @@ async function request(endpoint, options = {}) {
     const error = new Error(data?.message || 'API request failed');
     error.status = response.status;
     error.data = data?.data ?? null;
-    error.errors = Array.isArray(data?.errors) ? data.errors : [];
+    error.errors = Array.isArray(data?.errors)
+      ? data.errors
+      : (Array.isArray(data?.data) ? data.data : []);
     throw error;
   }
   return data;

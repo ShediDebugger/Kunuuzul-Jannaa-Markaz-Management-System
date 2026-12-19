@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle, Edit, Eye, Power, User, XCircle } from 'lucide-react';
 import { PrivatePhoto } from '../../components/PrivatePhoto';
@@ -10,6 +10,7 @@ import ErrorState from '../../components/ui/ErrorState';
 import LoadingState from '../../components/ui/LoadingState';
 import Pagination from '../../components/ui/Pagination';
 import StatusBadge from '../../components/ui/StatusBadge';
+import StatusDialog from './StatusDialog';
 import { useStudentsPage } from './StudentsPageContext';
 
 /** Photo when the role may read media, otherwise initials. */
@@ -47,6 +48,7 @@ export default function StudentList() {
     handleOpenProfile, handleReviewRegistration, handleOpenEdit, handleToggleStatus, fetchStudents,
   } = useStudentsPage();
 
+  const [statusTarget, setStatusTarget] = useState(null);
   const showActions = canViewProfile || (activeTab === 'pending' ? canReviewRegistrations : canManageStudents);
 
   const renderActions = (student) => (
@@ -94,7 +96,7 @@ export default function StudentList() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => handleToggleStatus(student)}
+            onClick={() => setStatusTarget(student)}
             aria-label={student.status === 'active' ? t('students.deactivate') : t('students.reactivate')}
           >
             <Power className="h-4 w-4" aria-hidden="true" />
@@ -174,6 +176,12 @@ export default function StudentList() {
         )}
       />
       <Pagination page={page} limit={pageSize} total={total} onPageChange={setPage} />
+      <StatusDialog
+        open={Boolean(statusTarget)}
+        nextStatus={statusTarget?.status === 'active' ? 'inactive' : 'active'}
+        onCancel={() => setStatusTarget(null)}
+        onConfirm={() => { handleToggleStatus(statusTarget); setStatusTarget(null); }}
+      />
     </div>
   );
 }
