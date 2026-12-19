@@ -1,11 +1,13 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SettingsProvider } from './context/SettingsContext';
 import MainLayout from './components/MainLayout';
 import LoginPage from './pages/LoginPage';
+import NoAccess from './components/NoAccess';
 import LoadingState from './components/ui/LoadingState';
 import { ToastProvider } from './components/ui/Toast';
+import { canAccessRoute, getLandingRoute } from './config/roleNavigation';
 
 // Pages are split per route so the first screen stays small.
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
@@ -36,28 +38,44 @@ function RouteFallback() {
   );
 }
 
-// Protected Route Guard
-function ProtectedRoute({ children, allowedRoles }) {
+function AuthLoading() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-neutral-50">
+      <LoadingState rows={2} className="w-64" />
+    </div>
+  );
+}
+
+/**
+ * Authenticated shell + route guard.
+ * A route outside the role's allowed list renders NoAccess inside the shell
+ * instead of redirecting, so there is no redirect loop and no blank page.
+ */
+function ProtectedShell() {
   const { user, loading } = useAuth();
   const location = useLocation();
 
-  if (loading) {
+  if (loading) return <AuthLoading />;
+  if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
+  if (!canAccessRoute(user.role, location.pathname)) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-neutral-50">
-        <LoadingState rows={2} className="w-64" />
-      </div>
+      <MainLayout>
+        <NoAccess />
+      </MainLayout>
     );
   }
 
-  if (!user) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
-  }
+  return (
+    <MainLayout>
+      <Outlet />
+    </MainLayout>
+  );
+}
 
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
-  return children;
+function DefaultRedirect() {
+  const { user, loading } = useAuth();
+  if (loading) return <AuthLoading />;
+  return <Navigate to={user ? getLandingRoute(user.role) : '/login'} replace />;
 }
 
 export default function App() {
@@ -77,206 +95,29 @@ export default function App() {
                 )}
 
                 {/* Authenticated Application Routes */}
-                <Route
-                  path="/dashboard"
-                  element={
-                    <ProtectedRoute>
-                      <MainLayout>
-                        <DashboardPage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
+                <Route element={<ProtectedShell />}>
+                  <Route path="/dashboard" element={<DashboardPage />} />
+                  <Route path="/users" element={<UsersPage />} />
+                  <Route path="/settings" element={<SettingsPage />} />
+                  <Route path="/students" element={<StudentsPage />} />
+                  <Route path="/guardians" element={<GuardiansPage />} />
+                  <Route path="/classes" element={<ClassesPage />} />
+                  <Route path="/teachers" element={<TeachersPage />} />
+                  <Route path="/fees" element={<FeesPage />} />
+                  <Route path="/migration" element={<MigrationPage />} />
+                  <Route path="/audit-logs" element={<AuditLogPage />} />
+                  <Route path="/backup" element={<BackupPage />} />
+                  <Route path="/attendance" element={<AttendancePage />} />
+                  <Route path="/quran-progress" element={<QuranProgressPage />} />
+                  <Route path="/grades" element={<GradesPage />} />
+                  <Route path="/promotions" element={<PromotionsPage />} />
+                  <Route path="/supporters" element={<SupportersPage />} />
+                  <Route path="/portal" element={<PortalPage />} />
+                  <Route path="/reports" element={<ReportsPage />} />
+                </Route>
 
-                <Route
-                  path="/users"
-                  element={
-                    <ProtectedRoute allowedRoles={['admin']}>
-                      <MainLayout>
-                        <UsersPage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
-
-                <Route
-                  path="/settings"
-                  element={
-                    <ProtectedRoute allowedRoles={['admin']}>
-                      <MainLayout>
-                        <SettingsPage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
-
-                <Route
-                  path="/students"
-                  element={
-                    <ProtectedRoute allowedRoles={['admin', 'reception', 'teacher']}>
-                      <MainLayout>
-                        <StudentsPage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
-
-                <Route
-                  path="/guardians"
-                  element={
-                    <ProtectedRoute allowedRoles={['admin', 'reception']}>
-                      <MainLayout>
-                        <GuardiansPage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
-
-                <Route
-                  path="/classes"
-                  element={
-                    <ProtectedRoute allowedRoles={['admin', 'reception']}>
-                      <MainLayout>
-                        <ClassesPage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
-
-                <Route
-                  path="/teachers"
-                  element={
-                    <ProtectedRoute allowedRoles={['admin', 'reception']}>
-                      <MainLayout>
-                        <TeachersPage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
-
-                <Route
-                  path="/fees"
-                  element={
-                    <ProtectedRoute allowedRoles={['admin', 'cashier', 'parent', 'reception']}>
-                      <MainLayout>
-                        <FeesPage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
-
-                <Route
-                  path="/migration"
-                  element={
-                    <ProtectedRoute allowedRoles={['admin']}>
-                      <MainLayout>
-                        <MigrationPage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
-
-                <Route
-                  path="/audit-logs"
-                  element={
-                    <ProtectedRoute allowedRoles={['admin']}>
-                      <MainLayout>
-                        <AuditLogPage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
-
-                <Route
-                  path="/backup"
-                  element={
-                    <ProtectedRoute allowedRoles={['admin']}>
-                      <MainLayout>
-                        <BackupPage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
-
-                <Route
-                  path="/attendance"
-                  element={
-                    <ProtectedRoute allowedRoles={['admin', 'teacher', 'parent', 'student']}>
-                      <MainLayout>
-                        <AttendancePage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
-
-                <Route
-                  path="/quran-progress"
-                  element={
-                    <ProtectedRoute allowedRoles={['admin', 'teacher', 'parent', 'student']}>
-                      <MainLayout>
-                        <QuranProgressPage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
-
-                <Route
-                  path="/grades"
-                  element={
-                    <ProtectedRoute allowedRoles={['admin', 'teacher', 'parent', 'student']}>
-                      <MainLayout>
-                        <GradesPage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
-
-                <Route
-                  path="/promotions"
-                  element={
-                    <ProtectedRoute allowedRoles={['admin']}>
-                      <MainLayout>
-                        <PromotionsPage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
-
-                <Route
-                  path="/supporters"
-                  element={
-                    <ProtectedRoute allowedRoles={['admin', 'supporter']}>
-                      <MainLayout>
-                        <SupportersPage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
-
-                <Route
-                  path="/portal"
-                  element={
-                    <ProtectedRoute allowedRoles={['parent', 'student']}>
-                      <MainLayout>
-                        <PortalPage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
-
-                <Route
-                  path="/reports"
-                  element={
-                    <ProtectedRoute allowedRoles={['admin']}>
-                      <MainLayout>
-                        <ReportsPage />
-                      </MainLayout>
-                    </ProtectedRoute>
-                  }
-                />
-
-                {/* Default redirect to dashboard */}
-                <Route path="*" element={<Navigate to="/dashboard" replace />} />
+                {/* Unknown path: send the role to its own landing page */}
+                <Route path="*" element={<DefaultRedirect />} />
               </Routes>
             </Suspense>
           </BrowserRouter>

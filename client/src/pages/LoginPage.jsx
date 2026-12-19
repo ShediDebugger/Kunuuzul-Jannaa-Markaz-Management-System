@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, BookOpen, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { canAccessRoute, getLandingRoute } from '../config/roleNavigation';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import FormField from '../components/ui/FormField';
@@ -28,11 +29,12 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      await login(username, password);
+      const loggedUser = await login(username, password);
       const redirect = new URLSearchParams(location.search).get('redirect');
       const safeRedirect = redirect && redirect.startsWith('/') && !redirect.startsWith('//')
+        && canAccessRoute(loggedUser.role, redirect)
         ? redirect
-        : '/dashboard';
+        : getLandingRoute(loggedUser.role);
       navigate(safeRedirect, { replace: true });
     } catch (err) {
       setError(err.message || t('common.error'));
@@ -102,7 +104,7 @@ export default function LoginPage() {
                     type="button"
                     onClick={() => setShowPassword((visible) => !visible)}
                     aria-label={t(showPassword ? 'auth.hide_password' : 'auth.show_password')}
-                    className="absolute inset-y-0 end-0 flex min-h-tap min-w-tap items-center justify-center text-neutral-500 hover:text-neutral-700"
+                    className="absolute inset-y-0 end-0 flex min-h-tap min-w-tap items-center justify-center text-neutral-600 hover:text-neutral-800"
                   >
                     {showPassword ? (
                       <EyeOff aria-hidden="true" className="h-4 w-4" />

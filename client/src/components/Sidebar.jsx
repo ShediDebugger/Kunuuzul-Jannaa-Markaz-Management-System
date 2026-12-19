@@ -1,32 +1,15 @@
 import React, { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  LayoutDashboard,
-  Users,
-  UserCheck,
-  GraduationCap,
-  Layers,
-  CalendarCheck,
-  CreditCard,
-  BookOpen,
-  Award,
-  TrendingUp,
-  HeartHandshake,
-  BarChart3,
-  Settings,
-  FileSpreadsheet,
-  ScrollText,
-  HardDrive,
-  Compass,
-  X,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { getMenuItems } from '../config/roleNavigation';
 import { cn } from './ui/cn';
 
 /**
  * Authenticated navigation.
  * Desktop: fixed rail. Phone/tablet: slide-in drawer with a backdrop.
+ * Menu entries come from config/roleNavigation.js.
  *
  * @param {object} props
  * @param {boolean} props.isOpen drawer state (ignored from lg up)
@@ -47,28 +30,7 @@ export default function Sidebar({ isOpen, onClose }) {
 
   if (!user) return null;
 
-  const menuItems = [
-    { to: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard, roles: ['admin', 'reception', 'teacher', 'cashier', 'parent', 'student', 'supporter'] },
-    { to: '/portal', label: t('nav.portal'), icon: Compass, roles: ['parent', 'student'] },
-    { to: '/students', label: t('nav.students'), icon: GraduationCap, roles: ['admin', 'reception', 'teacher'] },
-    { to: '/guardians', label: t('nav.guardians'), icon: Users, roles: ['admin', 'reception'] },
-    { to: '/classes', label: t('nav.classes'), icon: Layers, roles: ['admin', 'reception'] },
-    { to: '/teachers', label: t('nav.teachers'), icon: UserCheck, roles: ['admin'] },
-    { to: '/attendance', label: t('nav.attendance'), icon: CalendarCheck, roles: ['admin', 'teacher', 'parent', 'student'] },
-    { to: '/fees', label: t('nav.fees'), icon: CreditCard, roles: ['admin', 'cashier', 'parent', 'reception'] },
-    { to: '/quran-progress', label: t('nav.quran_progress'), icon: BookOpen, roles: ['admin', 'teacher', 'parent', 'student'] },
-    { to: '/grades', label: t('nav.grades'), icon: Award, roles: ['admin', 'teacher', 'parent', 'student'] },
-    { to: '/promotions', label: t('nav.promotions'), icon: TrendingUp, roles: ['admin'] },
-    { to: '/supporters', label: t('nav.supporters'), icon: HeartHandshake, roles: ['admin', 'supporter'] },
-    { to: '/reports', label: t('nav.reports'), icon: BarChart3, roles: ['admin'] },
-    { to: '/users', label: t('nav.users'), icon: Users, roles: ['admin'] },
-    { to: '/settings', label: t('nav.settings'), icon: Settings, roles: ['admin'] },
-    { to: '/migration', label: t('nav.migration'), icon: FileSpreadsheet, roles: ['admin'] },
-    { to: '/audit-logs', label: t('nav.audit_logs'), icon: ScrollText, roles: ['admin'] },
-    { to: '/backup', label: t('nav.backup'), icon: HardDrive, roles: ['admin'] },
-  ];
-
-  const filteredItems = menuItems.filter((item) => item.roles.includes(user.role));
+  const menuItems = getMenuItems(user.role);
 
   return (
     <>
@@ -94,14 +56,14 @@ export default function Sidebar({ isOpen, onClose }) {
             type="button"
             onClick={onClose}
             aria-label={t('nav.close_menu')}
-            className="inline-flex min-h-tap min-w-tap items-center justify-center rounded-control text-neutral-500 hover:bg-neutral-100"
+            className="inline-flex min-h-tap min-w-tap items-center justify-center rounded-control text-neutral-600 hover:bg-neutral-100"
           >
             <X aria-hidden="true" className="h-5 w-5" />
           </button>
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {filteredItems.map((item) => {
+          {menuItems.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
@@ -121,9 +83,9 @@ export default function Sidebar({ isOpen, onClose }) {
                   <>
                     <Icon
                       aria-hidden="true"
-                      className={cn('h-5 w-5 shrink-0', isActive ? 'text-brand-800' : 'text-neutral-500')}
+                      className={cn('h-5 w-5 shrink-0', isActive ? 'text-brand-800' : 'text-neutral-600')}
                     />
-                    <span className="truncate">{item.label}</span>
+                    <span className="truncate">{t(item.labelKey)}</span>
                   </>
                 )}
               </NavLink>
@@ -131,7 +93,7 @@ export default function Sidebar({ isOpen, onClose }) {
           })}
         </nav>
 
-        <div className="border-t border-neutral-200 p-3 text-center text-sm text-neutral-500">
+        <div className="border-t border-neutral-200 p-3 text-center text-sm text-neutral-600">
           {t('app.version')} • {t('app.name')}
         </div>
       </aside>

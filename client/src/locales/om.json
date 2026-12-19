@@ -25,7 +25,9 @@
     "portal": "Poortaalii Maatii fi Barataa",
     "menu": "Baafata",
     "close_menu": "Baafata cufi",
-    "main_menu": "Baafata ijoo"
+    "main_menu": "Baafata ijoo",
+    "free_requests": "Gaaffii kaffaltii bilisaa",
+    "student_search": "Barbaacha barataa"
   },
   "roles": {
     "admin": "Maneejara Waliigalaa / Admin",

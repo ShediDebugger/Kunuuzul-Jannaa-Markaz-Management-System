@@ -25,7 +25,9 @@
     "portal": "Family & Student Portal",
     "menu": "Menu",
     "close_menu": "Close menu",
-    "main_menu": "Main menu"
+    "main_menu": "Main menu",
+    "free_requests": "Free requests",
+    "student_search": "Student search"
   },
   "roles": {
     "admin": "General Manager / Admin",
