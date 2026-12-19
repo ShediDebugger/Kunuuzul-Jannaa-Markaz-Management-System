@@ -60,7 +60,7 @@ export function useAsync(asyncFn, { immediate = false } = {}) {
   }, []);
 
   useEffect(() => {
-    if (immediate) run();
+    if (immediate) run().catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
