@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { cn } from './cn';
 
 const BASE =
-  'block w-full min-h-tap appearance-none rounded-control border border-neutral-300 bg-white ps-3 pe-10 text-base text-neutral-900 transition-colors focus-visible:border-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700/30 disabled:cursor-not-allowed disabled:bg-neutral-100 aria-[invalid=true]:border-danger';
+  'block w-full min-h-tap appearance-none rounded-control border border-neutral-500 bg-white ps-3 pe-10 text-base text-neutral-900 transition-colors focus-visible:border-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700/30 disabled:cursor-not-allowed disabled:bg-neutral-100 aria-[invalid=true]:border-danger';
 
 /**
  * Native select with a decorative chevron.
