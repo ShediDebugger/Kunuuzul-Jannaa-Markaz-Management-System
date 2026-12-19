@@ -22,7 +22,10 @@
     "users": "Fayyadamtoota",
     "migration": "Daataa Ce'umsaa",
     "backup": "Kuusaa Eeggataa",
-    "portal": "Poortaalii Maatii fi Barataa"
+    "portal": "Poortaalii Maatii fi Barataa",
+    "menu": "Baafata",
+    "close_menu": "Baafata cufi",
+    "main_menu": "Baafata ijoo"
   },
   "roles": {
     "admin": "Maneejara Waliigalaa / Admin",
@@ -48,7 +51,9 @@
     "new_password": "Jecha Darbii Haaraa",
     "confirm_password": "Jecha Darbii Haaraa Mirkaneessi",
     "password_changed": "Jechi darbii milkaa'inaan jijjiirameera",
-    "logged_in_as": "Kan seene akkanaatti"
+    "logged_in_as": "Kan seene akkanaatti",
+    "show_password": "Jecha darbii agarsiisi",
+    "hide_password": "Jecha darbii dhoksi"
   },
   "calendar": {
     "switch_label": "Kaalaandarii",
@@ -91,7 +96,15 @@
     "all": "Hundumaa",
     "close": "Cufi",
     "no_access_title": "Eeyyamni hin jiru",
-    "no_access_message": "Qabiyyee kana ilaaluuf eeyyamni hin qabdu. Dogoggora qaba jettee yoo yaadde bulchaa bira gaafadhu."
+    "no_access_message": "Qabiyyee kana ilaaluuf eeyyamni hin qabdu. Dogoggora qaba jettee yoo yaadde bulchaa bira gaafadhu.",
+    "confirm": "Mirkaneessi",
+    "retry": "Irra deebi'i",
+    "pagination": {
+      "previous": "Kan dura",
+      "next": "Kan itti aanu",
+      "page": "Fuula {{page}} / {{pages}}",
+      "total": "{{total}} galmee"
+    }
   },
   "dashboard": {
     "welcome": "Baga nagaan deebite",
@@ -754,5 +767,9 @@
     "confirm_credit_reversal": "Deebisuu Krediitii Mirkaneessi",
     "reason": "Sababa",
     "admin": "Bulcha"
+  },
+  "dev": {
+    "title": "Kuusaa qaamaa",
+    "subtitle": "Qaama fi haala hunda, ilaalcha dizaayinii."
   }
 }

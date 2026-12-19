@@ -22,7 +22,10 @@
     "users": "User Accounts",
     "migration": "Data Migration",
     "backup": "Backup & Export",
-    "portal": "Family & Student Portal"
+    "portal": "Family & Student Portal",
+    "menu": "Menu",
+    "close_menu": "Close menu",
+    "main_menu": "Main menu"
   },
   "roles": {
     "admin": "General Manager / Admin",
@@ -48,7 +51,9 @@
     "new_password": "New Password",
     "confirm_password": "Confirm New Password",
     "password_changed": "Password updated successfully",
-    "logged_in_as": "Logged in as"
+    "logged_in_as": "Logged in as",
+    "show_password": "Show password",
+    "hide_password": "Hide password"
   },
   "calendar": {
     "switch_label": "Calendar",
@@ -91,7 +96,15 @@
     "all": "All",
     "close": "Close",
     "no_access_title": "No access",
-    "no_access_message": "You do not have permission to view this content. Contact the administrator if you believe this is a mistake."
+    "no_access_message": "You do not have permission to view this content. Contact the administrator if you believe this is a mistake.",
+    "confirm": "Confirm",
+    "retry": "Retry",
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{page}} of {{pages}}",
+      "total": "{{total}} records"
+    }
   },
   "dashboard": {
     "welcome": "Welcome back",
@@ -754,5 +767,9 @@
     "confirm_credit_reversal": "Confirm Credit Reversal",
     "reason": "Reason",
     "admin": "Admin"
+  },
+  "dev": {
+    "title": "Component library",
+    "subtitle": "Every shared component and state, for design review."
   }
 }
