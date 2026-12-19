@@ -7,7 +7,6 @@ import {
   BookOpenCheck,
   CalendarDays,
   CircleDollarSign,
-  Clock3,
   GraduationCap,
   Layers3,
   RefreshCw,
@@ -451,10 +450,6 @@ export default function DashboardPage() {
             ) : (
               <EmptyState title={t('dashboard.no_current_academic_year')} />
             )}
-            <div className="mt-3 flex items-start gap-2 rounded-control border border-dashed border-neutral-300 p-3 text-sm text-neutral-600">
-              <Clock3 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t('dashboard.events_unavailable')}</span>
-            </div>
           </Panel>
 
           <Panel
@@ -487,19 +482,13 @@ export default function DashboardPage() {
           </Panel>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Panel title={t('dashboard.notices')} icon={AlertCircle}>
-            <EmptyState title={t('dashboard.notices_unavailable')} />
-          </Panel>
-
-          <Panel title={t('dashboard.institution_status')} icon={Layers3}>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <Metric label={t('dashboard.total_sections')} value={formatNumber(institution.total_sections)} />
-              <Metric label={t('dashboard.pending_free_requests')} value={formatNumber(finance.pending_free_count)} tone="warning" />
-              <Metric label={t('dashboard.staff_accounts')} value={formatNumber(institution.active_staff_accounts)} />
-            </div>
-          </Panel>
-        </div>
+        <Panel title={t('dashboard.institution_status')} icon={Layers3}>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <Metric label={t('dashboard.total_sections')} value={formatNumber(institution.total_sections)} />
+            <Metric label={t('dashboard.pending_free_requests')} value={formatNumber(finance.pending_free_count)} tone="warning" />
+            <Metric label={t('dashboard.staff_accounts')} value={formatNumber(institution.active_staff_accounts)} />
+          </div>
+        </Panel>
       </>
     );
   };
