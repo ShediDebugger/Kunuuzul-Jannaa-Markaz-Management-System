@@ -11,7 +11,7 @@ const authenticate = async (req, res, next) => {
   const token = authHeader.split(' ')[1];
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    
+
     // Check if user is still active and valid in the database
     const [rows] = await pool.query(
       'SELECT id, username, full_name, role, status FROM users WHERE id = ?',
@@ -28,13 +28,14 @@ const authenticate = async (req, res, next) => {
     }
 
     req.user = user;
-    next();
   } catch (err) {
     if (err.name === 'TokenExpiredError') {
       return errorResponse(res, 'Token has expired. Please log in again.', 401);
     }
     return errorResponse(res, 'Invalid authentication token', 401);
   }
+
+  next();
 };
 
 /**
