@@ -20,6 +20,7 @@ import {
   CalendarSwitch,
   NoAccess,
   Skeleton,
+  DatePicker,
 } from '../../components/ui';
 
 function Section({ title, children }) {
@@ -169,6 +170,26 @@ export default function ComponentsDemoPage() {
             description="description text"
             action={<Button size="sm">{t('common.create')}</Button>}
           />
+        </div>
+      </Section>
+
+      <Section title="DatePicker (uses the selected calendar)">
+        <div className="grid gap-4 lg:grid-cols-3">
+          {[
+            { key: 'normal', error: undefined, disabled: false },
+            { key: 'error', error: t('date_picker.invalid_date'), disabled: false },
+            { key: 'disabled', error: undefined, disabled: true },
+          ].map((config) => (
+            <DatePicker
+              key={config.key}
+              id={`demo-date-${config.key}`}
+              label={t('date_picker.equivalent')}
+              error={config.error}
+              value={config.key === 'disabled' ? '2026-09-11' : ''}
+              onChange={() => {}}
+              disabled={config.disabled}
+            />
+          ))}
         </div>
       </Section>
 

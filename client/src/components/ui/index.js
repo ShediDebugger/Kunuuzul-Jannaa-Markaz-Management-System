@@ -12,6 +12,7 @@ export { default as Dialog } from './Dialog';
 export { ToastProvider, useToast } from './Toast';
 export { default as Skeleton } from './Skeleton';
 export { default as LoadingState } from './LoadingState';
+export { default as DatePicker } from './DatePicker';
 export { default as EmptyState } from './EmptyState';
 export { default as ErrorState } from './ErrorState';
 export { default as LanguageSwitch } from './LanguageSwitch';

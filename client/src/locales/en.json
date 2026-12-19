@@ -61,7 +61,22 @@
     "switch_label": "Calendar",
     "gregorian": "Gregorian",
     "ethiopian": "Ethiopian",
-    "hijri": "Hijri"
+    "hijri": "Hijri",
+    "ethiopian_months": [
+      "Meskerem",
+      "Tikimt",
+      "Hidar",
+      "Tahsas",
+      "Tir",
+      "Yakatit",
+      "Magabit",
+      "Miyazya",
+      "Ginbot",
+      "Sene",
+      "Hamle",
+      "Nehase",
+      "Pagume"
+    ]
   },
   "languages": {
     "switch_label": "Language",
@@ -779,5 +794,24 @@
   "dev": {
     "title": "Component library",
     "subtitle": "Every shared component and state, for design review."
+  },
+  "date_picker": {
+    "day": "Day",
+    "month": "Month",
+    "year": "Year",
+    "typed_label": "Date in {{calendar}} calendar",
+    "typed_placeholder": "YYYY-MM-DD",
+    "open_grid": "Choose a day",
+    "previous_month": "Previous month",
+    "next_month": "Next month",
+    "equivalent": "Gregorian date",
+    "only_age": "I only know the age",
+    "age_label": "Age in years",
+    "age_placeholder": "e.g. 12",
+    "estimated_note": "Estimated date of birth from age.",
+    "estimated_badge": "Estimated date of birth - confirm with the family.",
+    "invalid_date": "This date does not exist in the selected calendar.",
+    "before_min": "Date must be on or after {{date}}.",
+    "after_max": "Date must be on or before {{date}}."
   }
 }

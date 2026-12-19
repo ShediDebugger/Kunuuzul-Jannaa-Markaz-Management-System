@@ -61,7 +61,22 @@
     "switch_label": "Kaalaandarii",
     "gregorian": "Giriigooriyaan",
     "ethiopian": "Itoophiyaa",
-    "hijri": "Hijrii"
+    "hijri": "Hijrii",
+    "ethiopian_months": [
+      "Fuulbaana",
+      "Onkololeessa",
+      "Sadaasa",
+      "Muddee",
+      "Amajjii",
+      "Guraandhala",
+      "Bitootessa",
+      "Ebla",
+      "Caamsaa",
+      "Waxabajjii",
+      "Adooleessa",
+      "Hagayya",
+      "Qaammee"
+    ]
   },
   "languages": {
     "switch_label": "Afaan",
@@ -779,5 +794,24 @@
   "dev": {
     "title": "Kuusaa qaamaa",
     "subtitle": "Qaama fi haala hunda, ilaalcha dizaayinii."
+  },
+  "date_picker": {
+    "day": "Guyyaa",
+    "month": "Ji'a",
+    "year": "Bara",
+    "typed_label": "Guyyaa kalandarii {{calendar}}",
+    "typed_placeholder": "YYYY-MM-DD",
+    "open_grid": "Guyyaa fili",
+    "previous_month": "Ji'a kan dura",
+    "next_month": "Ji'a itti aanu",
+    "equivalent": "Guyyaa Giriigooriyaa",
+    "only_age": "Umrii qofa naaf jira",
+    "age_label": "Umrii baraan",
+    "age_placeholder": "fakkeenyaaf 12",
+    "estimated_note": "Guyyaa dhalootaa umrii irraa tilmaame.",
+    "estimated_badge": "Guyyaa dhalootaa tilmaame - maatii irraa mirkaneessi.",
+    "invalid_date": "Guyyaan kun kalandarii filatame keessa hin jiru.",
+    "before_min": "Guyyaan {{date}} booda ykn walqixa ta'uu qaba.",
+    "after_max": "Guyyaan {{date}} dura ykn walqixa ta'uu qaba."
   }
 }

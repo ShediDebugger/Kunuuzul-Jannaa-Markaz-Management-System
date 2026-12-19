@@ -13,11 +13,7 @@ export const CALENDAR_TYPES = {
   HIJRI: 'hijri',
 };
 
-const ETHIOPIAN_MONTHS = {
-  en: ['Meskerem', 'Tikimt', 'Hidar', 'Tahsas', 'Tir', 'Yakatit', 'Magabit', 'Miyazya', 'Ginbot', 'Sene', 'Hamle', 'Nehase', 'Pagume'],
-  om: ['Fuulbaana', 'Onkololeessa', 'Sadaasa', 'Muddee', 'Amajjii', 'Guraandhala', 'Bitootessa', 'Ebla', 'Caamsaa', 'Waxabajjii', 'Adooleessa', 'Hagayya', 'Qaammee'],
-  ar: ['مسكرم', 'تقمت', 'هيدار', 'تاحساس', 'تير', 'يكاتيت', 'مغابيت', 'ميازيا', 'جنبوت', 'سيني', 'هملي', 'نحاسي', 'باجومي'],
-};
+import { getEthiopianMonthNames } from './monthNames.js';
 
 const mod = (value, divisor) => ((value % divisor) + divisor) % divisor;
 
@@ -117,10 +113,8 @@ export const formatDate = (dateInput, calendarType = 'gregorian', locale = 'en')
       const monthIndex = parseInt(parts.find((p) => p.type === 'month')?.value || '1', 10) - 1;
       const year = parts.find((p) => p.type === 'year')?.value || '';
 
-      const monthName =
-        ETHIOPIAN_MONTHS[locale]?.[monthIndex] ||
-        ETHIOPIAN_MONTHS.en[monthIndex] ||
-        `Month ${monthIndex + 1}`;
+      const monthNames = getEthiopianMonthNames(locale);
+      const monthName = monthNames[monthIndex] || getEthiopianMonthNames('en')[monthIndex];
 
       return `${day} ${monthName} ${year}`;
     }
@@ -146,6 +140,91 @@ export const formatDate = (dateInput, calendarType = 'gregorian', locale = 'en')
   } catch (err) {
     return date.toISOString().split('T')[0];
   }
+};
+
+/**
+ * Convert a Hijri (Umm al-Qura) date to Gregorian YYYY-MM-DD.
+ * Uses ICU calendar data via Intl, so it stays consistent with formatDate and
+ * needs no new dependency. Searches a three-year window around an estimate.
+ */
+export const hijriToGregorian = (year, month, day) => {
+  if (
+    ![year, month, day].every(Number.isInteger) ||
+    year < 1 || month < 1 || month > 12 || day < 1 || day > 30
+  ) {
+    throw new RangeError('Invalid Hijri date');
+  }
+
+  const formatter = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+  const approximateYear = year + 622 - Math.floor(year / 33);
+  const start = Date.UTC(approximateYear - 1, 0, 1);
+  const end = Date.UTC(approximateYear + 2, 0, 1);
+
+  for (let time = start; time < end; time += 86400000) {
+    const parts = formatter.formatToParts(new Date(time));
+    const values = Object.fromEntries(
+      parts
+        .filter((part) => ['year', 'month', 'day'].includes(part.type))
+        .map((part) => [part.type, Number(part.value)])
+    );
+    if (values.year === year && values.month === month && values.day === day) {
+      return new Date(time).toISOString().slice(0, 10);
+    }
+  }
+  throw new RangeError('Invalid Hijri date');
+};
+
+export const parseHijriDateInput = (value) => {
+  if (typeof value !== 'string' || !/^\d{1,4}-\d{1,2}-\d{1,2}$/.test(value)) return null;
+  const [year, month, day] = value.split('-').map(Number);
+  try {
+    return hijriToGregorian(year, month, day);
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Age in whole years from a Gregorian YYYY-MM-DD date.
+ *
+ * @param {string} value Gregorian date of birth
+ * @param {Date|string} [asOf=new Date()] reference date
+ * @returns {number|null}
+ */
+export const ageFromDate = (value, asOf = new Date()) => {
+  if (!isGregorianDateValid(value)) return null;
+  const [year, month, day] = value.split('-').map(Number);
+  const reference = asOf instanceof Date ? asOf : new Date(asOf);
+  if (Number.isNaN(reference.getTime())) return null;
+
+  let age = reference.getFullYear() - year;
+  if (reference.getMonth() + 1 < month ||
+      (reference.getMonth() + 1 === month && reference.getDate() < day)) {
+    age -= 1;
+  }
+  return Math.max(0, age);
+};
+
+/**
+ * Estimate a Gregorian date of birth from an age, using today's month and day.
+ * Leap-day births are clamped to 28 February. The result is an estimate; the
+ * caller decides how to record that fact.
+ *
+ * @param {number} age
+ * @param {Date} [asOf=new Date()]
+ * @returns {string|null} Gregorian YYYY-MM-DD
+ */
+export const estimateBirthDateFromAge = (age, asOf = new Date()) => {
+  if (!Number.isInteger(age) || age < 0 || age > 120) return null;
+  const year = asOf.getFullYear() - age;
+  const month = asOf.getMonth() + 1;
+  const day = Math.min(asOf.getDate(), new Date(Date.UTC(year, month, 0)).getUTCDate());
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 };
 
 /**
