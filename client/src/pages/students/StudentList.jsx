@@ -64,7 +64,7 @@ export default function StudentList() {
       {activeTab === 'pending' && canReviewRegistrations && (
         <>
           <Button
-            variant="secondary"
+            variant="ghost"
             size="sm"
             onClick={() => handleReviewRegistration(student, 'approved')}
             aria-label={t('students.approve_registration')}
@@ -72,7 +72,7 @@ export default function StudentList() {
             <CheckCircle className="h-4 w-4 text-success" aria-hidden="true" />
           </Button>
           <Button
-            variant="secondary"
+            variant="ghost"
             size="sm"
             onClick={() => handleReviewRegistration(student, 'rejected')}
             aria-label={t('students.reject_registration')}
@@ -84,7 +84,7 @@ export default function StudentList() {
       {activeTab !== 'pending' && canManageStudents && (
         <>
           <Button
-            variant="secondary"
+            variant="ghost"
             size="sm"
             onClick={() => handleOpenEdit(student)}
             aria-label={t('common.edit')}
@@ -92,7 +92,7 @@ export default function StudentList() {
             <Edit className="h-4 w-4" aria-hidden="true" />
           </Button>
           <Button
-            variant="secondary"
+            variant="ghost"
             size="sm"
             onClick={() => handleToggleStatus(student)}
             aria-label={student.status === 'active' ? t('students.deactivate') : t('students.reactivate')}

@@ -35,7 +35,7 @@ function ToastViewport({ toasts, onDismiss }) {
             key={toast.id}
             role={toast.type === 'error' ? 'alert' : 'status'}
             className={cn(
-              'pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-card border p-3 shadow-soft',
+              'pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-card border p-3 shadow-raised animate-slide-up',
               TONES[toast.type] || TONES.info
             )}
           >

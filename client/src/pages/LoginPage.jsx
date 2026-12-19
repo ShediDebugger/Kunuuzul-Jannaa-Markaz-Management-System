@@ -44,15 +44,16 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-neutral-50">
-      <div className="flex flex-wrap items-center justify-end gap-2 p-4">
-        <CalendarSwitch />
-        <LanguageSwitch />
-      </div>
+    <div className="flex min-h-screen bg-neutral-50">
+      <div className="flex min-h-screen w-full flex-col lg:w-1/2">
+        <div className="flex flex-wrap items-center justify-end gap-2 p-4">
+          <CalendarSwitch />
+          <LanguageSwitch />
+        </div>
 
-      <main className="flex flex-1 items-center justify-center px-4 pb-12">
-        <div className="w-full max-w-md space-y-6">
-          <div className="text-center">
+        <main className="flex flex-1 items-center justify-center px-4 pb-12">
+          <div className="w-full max-w-md space-y-6">
+            <div className="text-center lg:hidden">
             <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-800 text-white shadow-soft">
               <BookOpen aria-hidden="true" className="h-8 w-8" />
             </div>
@@ -122,6 +123,19 @@ export default function LoginPage() {
           </Card>
         </div>
       </main>
+      </div>
+
+      {/* Brand panel: desktop only, with the low-opacity geometric pattern */}
+      <aside className="pattern-geometric hidden bg-brand-900 lg:flex lg:w-1/2 lg:flex-col lg:justify-between lg:p-10 lg:text-white">
+        <div>
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10">
+            <BookOpen aria-hidden="true" className="h-8 w-8" />
+          </div>
+          <h2 className="mt-6 text-3xl font-semibold tracking-tight">{t('app.name')}</h2>
+          <p className="mt-3 max-w-sm text-base text-brand-100">{t('app.sub_title')}</p>
+        </div>
+        <p className="text-sm text-brand-200">{t('app.version')}</p>
+      </aside>
     </div>
   );
 }

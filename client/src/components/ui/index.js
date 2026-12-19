@@ -10,6 +10,7 @@ export { default as DataTable } from './DataTable';
 export { default as Pagination } from './Pagination';
 export { default as Dialog } from './Dialog';
 export { ToastProvider, useToast } from './Toast';
+export { default as Skeleton } from './Skeleton';
 export { default as LoadingState } from './LoadingState';
 export { default as EmptyState } from './EmptyState';
 export { default as ErrorState } from './ErrorState';

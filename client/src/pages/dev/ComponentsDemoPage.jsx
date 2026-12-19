@@ -19,6 +19,7 @@ import {
   LanguageSwitch,
   CalendarSwitch,
   NoAccess,
+  Skeleton,
 } from '../../components/ui';
 
 function Section({ title, children }) {
@@ -153,10 +154,15 @@ export default function ComponentsDemoPage() {
         </div>
       </Section>
 
-      <Section title="LoadingState / EmptyState / ErrorState">
+      <Section title="LoadingState / Skeleton / EmptyState / ErrorState">
         <div className="grid gap-4 lg:grid-cols-3">
           <LoadingState />
           <LoadingState variant="card" />
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-10 w-10 rounded-pill" />
+          </div>
           <EmptyState />
           <ErrorState onRetry={() => showToast('retry', 'info')} />
           <EmptyState

@@ -50,13 +50,13 @@ export default function Sidebar({ isOpen, onClose }) {
           isOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'
         )}
       >
-        <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3 lg:hidden">
-          <span className="text-sm font-bold text-brand-900">{t('app.name')}</span>
+        <div className="pattern-geometric flex items-center justify-between border-b border-brand-800 bg-brand-900 px-4 py-4 text-white lg:hidden">
+          <span className="text-sm font-bold">{t('app.name')}</span>
           <button
             type="button"
             onClick={onClose}
             aria-label={t('nav.close_menu')}
-            className="inline-flex min-h-tap min-w-tap items-center justify-center rounded-control text-neutral-600 hover:bg-neutral-100"
+            className="inline-flex min-h-tap min-w-tap items-center justify-center rounded-control text-white hover:bg-white/10"
           >
             <X aria-hidden="true" className="h-5 w-5" />
           </button>
@@ -72,7 +72,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 onClick={onClose}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-tap items-center gap-3 rounded-control px-3 text-base font-medium transition-colors',
+                    'relative flex min-h-tap items-center gap-3 rounded-control px-3 text-base font-medium transition duration-150 ease-out',
                     isActive
                       ? 'bg-brand-50 font-semibold text-brand-900'
                       : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'
@@ -81,6 +81,12 @@ export default function Sidebar({ isOpen, onClose }) {
               >
                 {({ isActive }) => (
                   <>
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-y-1 start-0 w-1 rounded-pill bg-accent-400"
+                      />
+                    )}
                     <Icon
                       aria-hidden="true"
                       className={cn('h-5 w-5 shrink-0', isActive ? 'text-brand-800' : 'text-neutral-600')}

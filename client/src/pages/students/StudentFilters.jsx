@@ -28,8 +28,8 @@ export default function StudentFilters() {
   );
 
   return (
-    <div className="overflow-hidden rounded-card border border-neutral-200 bg-white shadow-card">
-      <div className="flex items-center gap-2 overflow-x-auto border-b border-neutral-200 bg-neutral-50 px-4 pb-3 pt-4 text-sm">
+    <div className="rounded-card border border-neutral-200 bg-white shadow-card">
+      <div className="flex items-center gap-2 overflow-x-auto border-b border-neutral-200 bg-neutral-50 px-4 pb-3 pt-4 text-sm max-lg:sticky max-lg:top-0 max-lg:z-20 max-lg:bg-neutral-50/95 max-lg:backdrop-blur">
         <button
           type="button"
           onClick={() => setActiveTab('registered')}

@@ -96,7 +96,7 @@ export default function Dialog({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-neutral-900/50 p-4 sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-neutral-900/50 p-4 animate-fade-in sm:items-center"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onCancel?.();
       }}
@@ -108,7 +108,7 @@ export default function Dialog({
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className="w-full max-w-md rounded-card bg-white p-5 shadow-soft focus:outline-none"
+        className="w-full max-w-md rounded-card bg-white p-5 shadow-raised animate-scale-in focus:outline-none"
       >
         <div className="flex items-start justify-between gap-3">
           <h2 id={titleId} className="text-lg font-bold text-neutral-900">

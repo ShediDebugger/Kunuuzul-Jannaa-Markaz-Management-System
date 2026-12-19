@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { cn } from './cn';
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 rounded-control font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex items-center justify-center gap-2 rounded-control font-semibold transition duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100';
 
 const VARIANTS = {
   primary: 'bg-brand-700 text-white hover:bg-brand-800 focus-visible:ring-brand-700',

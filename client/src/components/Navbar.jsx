@@ -17,8 +17,8 @@ export default function Navbar({ onToggleSidebar }) {
   const { user, logout } = useAuth();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur">
-      <div className="flex min-h-tap items-center gap-2 px-3 py-2 sm:px-4">
+    <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur max-lg:static">
+      <div className="flex min-h-tap items-center gap-2 px-3 py-1.5 sm:px-4">
         <Button
           variant="ghost"
           size="sm"

@@ -78,7 +78,26 @@ export default {
       boxShadow: {
         card: '0 1px 2px 0 rgb(42 38 33 / 0.04), 0 1px 3px 0 rgb(42 38 33 / 0.08)',
         soft: '0 2px 8px -2px rgb(42 38 33 / 0.10)',
+        raised: '0 12px 32px -16px rgb(42 38 33 / 0.28)',
         focus: '0 0 0 3px rgb(21 128 61 / 0.25)',
+      },
+      keyframes: {
+        shimmer: { '100%': { transform: 'translateX(100%)' } },
+        'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
+        'scale-in': {
+          from: { opacity: '0', transform: 'scale(0.97)' },
+          to: { opacity: '1', transform: 'scale(1)' },
+        },
+        'slide-up': {
+          from: { opacity: '0', transform: 'translateY(8px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        shimmer: 'shimmer 1.6s ease-in-out infinite',
+        'fade-in': 'fade-in 150ms ease-out',
+        'scale-in': 'scale-in 150ms ease-out',
+        'slide-up': 'slide-up 180ms ease-out',
       },
     },
   },
