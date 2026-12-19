@@ -37,7 +37,7 @@ export default function StudentFilters() {
         >
           <UserCheck className="h-4 w-4" aria-hidden="true" />
           <span>{t('students.registered_students')}</span>
-          <span className="rounded-pill bg-neutral-100 px-1.5 py-0.5 text-xs font-bold text-neutral-700">
+          <span className="rounded-pill bg-neutral-100 px-1.5 py-0.5 text-xs font-bold tabular-nums text-neutral-700">
             {counts.registered}
           </span>
         </button>

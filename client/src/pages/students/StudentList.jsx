@@ -113,7 +113,7 @@ export default function StudentList() {
           <StudentAvatar student={student} canReadPhotos={canReadPhotos} />
           <div className="min-w-0">
             <p className="truncate font-semibold text-neutral-900">{student.full_name}</p>
-            <p className="font-mono text-sm text-neutral-600">{student.registration_number}</p>
+            <p className="font-mono tabular-nums text-sm text-neutral-600">{student.registration_number}</p>
           </div>
         </div>
       ),
@@ -154,7 +154,7 @@ export default function StudentList() {
                 <StudentAvatar student={student} canReadPhotos={canReadPhotos} />
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-neutral-900">{student.full_name}</p>
-                  <p className="font-mono text-sm text-neutral-600">{student.registration_number}</p>
+                  <p className="font-mono tabular-nums text-sm text-neutral-600">{student.registration_number}</p>
                 </div>
               </div>
               <StatusBadge status={student.status} />
