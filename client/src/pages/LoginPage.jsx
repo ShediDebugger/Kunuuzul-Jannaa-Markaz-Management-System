@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff, Lock, User, AlertCircle, BookOpen, Globe, Calendar as CalendarIcon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -9,6 +9,7 @@ import { CALENDAR_TYPES } from '../utils/calendar';
 export default function LoginPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
   const { calendar, setCalendar } = useSettings();
 
@@ -25,29 +26,15 @@ export default function LoginPage() {
 
     try {
       await login(username, password);
-      navigate('/dashboard');
+      const redirect = new URLSearchParams(location.search).get('redirect');
+      const safeRedirect = redirect && redirect.startsWith('/') && !redirect.startsWith('//')
+        ? redirect
+        : '/dashboard';
+      navigate(safeRedirect, { replace: true });
     } catch (err) {
       setError(err.message || t('common.error'));
     } finally {
       setLoading(false);
-    }
-  };
-
-  // Quick fill demo helper
-  const handleQuickFill = (userType) => {
-    const creds = {
-      admin: { u: 'admin', p: 'admin123' },
-      reception: { u: 'reception', p: 'reception123' },
-      teacher: { u: 'teacher_ahmed', p: 'teacher123' },
-      cashier: { u: 'cashier', p: 'cashier123' },
-      parent: { u: 'parent_fatima', p: 'parent123' },
-      student: { u: 'student_bilal', p: 'student123' },
-      supporter: { u: 'supporter_zayd', p: 'supporter123' },
-    };
-    if (creds[userType]) {
-      setUsername(creds[userType].u);
-      setPassword(creds[userType].p);
-      setError('');
     }
   };
 
@@ -165,32 +152,6 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Quick Demo Access Chips for Testing */}
-          <div className="mt-6 pt-5 border-t border-gray-100">
-            <p className="text-[11px] font-semibold text-gray-500 mb-2 uppercase tracking-wider text-center">
-              Quick Fill Test Accounts:
-            </p>
-            <div className="flex flex-wrap gap-1.5 justify-center">
-              {[
-                { label: 'Admin', key: 'admin' },
-                { label: 'Reception', key: 'reception' },
-                { label: 'Teacher', key: 'teacher' },
-                { label: 'Cashier', key: 'cashier' },
-                { label: 'Parent', key: 'parent' },
-                { label: 'Student', key: 'student' },
-                { label: 'Supporter', key: 'supporter' },
-              ].map((role) => (
-                <button
-                  key={role.key}
-                  type="button"
-                  onClick={() => handleQuickFill(role.key)}
-                  className="px-2 py-1 text-[11px] font-medium bg-gray-100 hover:bg-brand-100 hover:text-brand-800 text-gray-700 rounded-lg transition"
-                >
-                  {role.label}
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </div>

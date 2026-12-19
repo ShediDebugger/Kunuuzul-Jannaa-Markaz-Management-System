@@ -89,7 +89,9 @@
     "male": "Male",
     "female": "Female",
     "all": "All",
-    "close": "Close"
+    "close": "Close",
+    "no_access_title": "No access",
+    "no_access_message": "You do not have permission to view this content. Contact the administrator if you believe this is a mistake."
   },
   "dashboard": {
     "welcome": "Welcome back",

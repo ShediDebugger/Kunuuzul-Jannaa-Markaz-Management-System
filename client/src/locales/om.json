@@ -89,7 +89,9 @@
     "male": "Dhiira",
     "female": "Dhalaa",
     "all": "Hundumaa",
-    "close": "Cufi"
+    "close": "Cufi",
+    "no_access_title": "Eeyyamni hin jiru",
+    "no_access_message": "Qabiyyee kana ilaaluuf eeyyamni hin qabdu. Dogoggora qaba jettee yoo yaadde bulchaa bira gaafadhu."
   },
   "dashboard": {
     "welcome": "Baga nagaan deebite",
