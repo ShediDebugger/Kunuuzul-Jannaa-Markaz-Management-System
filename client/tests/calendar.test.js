@@ -15,6 +15,7 @@ import {
   parseEthiopianDateInput,
   parseHijriDateInput,
 } from '../src/utils/calendar.js';
+import { getEthiopianMonthNames } from '../src/utils/monthNames.js';
 
 /*
  * References used for the expected values (never taken from the code under test):
@@ -45,6 +46,25 @@ const icuParts = (iso, calendar) => {
       .map((part) => [part.type, Number(part.value)])
   );
 };
+
+test('Oromo Ethiopian month names: exactly 13, in the confirmed Markaz order', () => {
+  assert.deepEqual(getEthiopianMonthNames('om'), [
+    'Fulbaana',
+    'Onkoloolessa',
+    'Sadaasa',
+    'Muddee',
+    'Amajjii',
+    'Guraandhala',
+    'Bitootessa',
+    'Ebla',
+    'Caamsaa',
+    'Waxabajjii',
+    'Adoolessa',
+    'Hagayya',
+    'Qaaqmee',
+  ]);
+  assert.equal(getEthiopianMonthNames('om').length, 13);
+});
 
 test('Gregorian validation: leap days and year boundaries (reference: Gregorian rule)', () => {
   assert.equal(isGregorianDateValid('2024-02-29'), true);

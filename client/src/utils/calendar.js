@@ -120,7 +120,8 @@ export const formatDate = (dateInput, calendarType = 'gregorian', locale = 'en')
     }
 
     if (calendarType === CALENDAR_TYPES.HIJRI) {
-      // Use Intl Islamic calendar
+      // Umm al-Qura is a calculated civil Hijri calendar (ICU's
+      // `islamic-umalqura`), not an observation-based one.
       const intlLocale = locale === 'ar' ? 'ar-SA-u-ca-islamic-umalqura' : 'en-US-u-ca-islamic-umalqura';
       const hijriFormatter = new Intl.DateTimeFormat(intlLocale, {
         day: 'numeric',

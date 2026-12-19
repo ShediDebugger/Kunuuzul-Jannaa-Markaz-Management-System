@@ -6,8 +6,8 @@ const resources = { en, om, ar };
 
 /**
  * Ethiopian month names from the locale files (the single source of truth).
- * The Afaan Oromo names are the existing project names and remain [TO CONFIRM]
- * with the Markaz; no new names are invented here.
+ * The Afaan Oromo names are confirmed by the Markaz (Meskerem to Pagume).
+ * Only the Pagume spelling remains to be checked with them.
  *
  * @param {'en'|'om'|'ar'} locale
  * @returns {string[]} 13 month names

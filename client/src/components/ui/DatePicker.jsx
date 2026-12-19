@@ -170,7 +170,11 @@ export default function DatePicker({
     }
     if (calendar === CALENDAR_TYPES.HIJRI) {
       for (let day = 30; day >= 1; day -= 1) {
-        if (hijriToGregorian(year, month, day)) return day;
+        try {
+          if (hijriToGregorian(year, month, day)) return day;
+        } catch {
+          // That day does not exist in this Hijri month; try the previous one.
+        }
       }
       return 29;
     }
