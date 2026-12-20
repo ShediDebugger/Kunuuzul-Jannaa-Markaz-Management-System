@@ -1,6 +1,6 @@
 # Fees Policy
 
-**Version:** 0.2 · **Status:** answered by the Markaz on December 20, 2026 · **Scope:** student monthly fees, balances and free status.
+**Version:** 0.3 · **Status:** answered by the Markaz on December 20, 2026 · **Scope:** student monthly fees, balances and free status.
 
 ## 1. Policy (plain language)
 
@@ -15,7 +15,7 @@
 
 > **Decided:** fee months are **Ethiopian months**.
 >
-> **Two assumptions still to confirm with the Markaz:** (a) Pagume (month 13) is not billed **[CONFIRM with the Markaz]**; (b) the academic year defines the first and last billed Ethiopian month - nothing is hard-coded **[CONFIRM with the Markaz]**.
+> **Decided (v0.3):** (a) Pagume (month 13) is not billed; (b) the academic year defines the first and last billed Ethiopian month - nothing is hard-coded; (c) the admin may mark a month non-billable (e.g. Ramadan) with a reason, but only when no non-reversed payment allocation exists for it.
 
 Tests 114 and 115 describe retired credit behavior and will be replaced in their own step.
 
