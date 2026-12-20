@@ -1,6 +1,13 @@
 # Kunuuzul-Jannaa-Markaz-Management-System
 A modern, responsive, and comprehensive web-based School Management System designed to streamline academic, administrative, and financial operations.
 
+## Documentation
+
+- `docs/developer_manual.md` — General Developer Manual (business rules and API agreement)
+- `docs/frontend_manual.md` — Frontend Manual (calendars, languages, API agreement)
+- `docs/design/modern-ui.md` — design tokens and component conventions
+- `docs/fees-ui-map.md` — fees UI sections and backend rules
+
 ## Setup and data safety
 
 1. Copy the environment template and fill in your local values:
