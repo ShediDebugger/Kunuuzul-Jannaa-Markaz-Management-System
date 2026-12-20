@@ -8,7 +8,7 @@ const validate = (req, res, next) => {
       field: err.path || err.param,
       message: err.msg,
     }));
-    return errorResponse(res, 'Validation failed', 422, formattedErrors);
+    return errorResponse(res, 'Validation failed', 400, formattedErrors);
   }
   next();
 };

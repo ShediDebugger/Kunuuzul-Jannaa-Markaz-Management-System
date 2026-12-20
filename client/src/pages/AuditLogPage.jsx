@@ -68,7 +68,6 @@ export default function AuditLogPage() {
       setLogs(res.data.logs || []);
       setTotal(res.data.total || 0);
     } catch (err) {
-      console.error('Failed to load audit logs:', err);
     } finally {
       setLoading(false);
     }

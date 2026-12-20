@@ -36,7 +36,6 @@ export default function ReportsPage() {
         const res = await api.reports.getDashboard();
         setData(res.data);
       } catch (err) {
-        console.error('Failed to load reports:', err);
       } finally {
         setLoading(false);
       }

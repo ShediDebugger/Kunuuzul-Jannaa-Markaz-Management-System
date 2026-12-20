@@ -1,10 +1,15 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
+const { BCRYPT_SALT_ROUNDS } = require('../config/security');
 const { logAudit } = require('./auditService');
 
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_MINUTES = 15;
+const INVALID_CREDENTIALS_MESSAGE = 'Invalid username or password';
+// Valid bcrypt hash (cost 12) of a throwaway string. Compared against when the
+// username does not exist so both failure paths take the same time.
+const DUMMY_PASSWORD_HASH = '$2b$12$kc26DnMxmgzV2j4e7NAh9O5WPBr6q.tm8QZ/0GzAyoSUfisuUMKkG';
 
 /**
  * Handle user login with rate limiting / temporary lock
@@ -15,11 +20,11 @@ const login = async (username, password, ipAddress) => {
     [username]
   );
 
-  if (rows.length === 0) {
-    throw { status: 401, message: 'Invalid username or password' };
-  }
-
   const user = rows[0];
+  if (!user) {
+    await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
+    throw { status: 401, message: INVALID_CREDENTIALS_MESSAGE };
+  }
 
   if (user.status === 'blocked') {
     throw { status: 403, message: 'Your account is blocked. Please contact the administrator.' };
@@ -73,7 +78,7 @@ const login = async (username, password, ipAddress) => {
       });
       throw {
         status: 401,
-        message: `Invalid username or password. (${MAX_FAILED_ATTEMPTS - newAttempts} attempts remaining before temporary lock)`,
+        message: INVALID_CREDENTIALS_MESSAGE,
       };
     }
   }
@@ -131,8 +136,7 @@ const changePassword = async (userId, currentPassword, newPassword, ipAddress) =
     throw { status: 400, message: 'Current password is incorrect' };
   }
 
-  const saltRounds = 10;
-  const newHash = await bcrypt.hash(newPassword, saltRounds);
+  const newHash = await bcrypt.hash(newPassword, BCRYPT_SALT_ROUNDS);
 
   await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [newHash, userId]);
 

@@ -1,167 +1,523 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Users,
-  GraduationCap,
-  CreditCard,
+  Activity,
   AlertCircle,
-  Calendar,
-  CheckCircle,
-  BookOpen,
-  ArrowUpRight,
+  Award,
+  BookOpenCheck,
+  CalendarDays,
+  CircleDollarSign,
+  GraduationCap,
+  Layers3,
+  RefreshCw,
+  Users,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
+import { api } from '../services/api';
+import { useAsync } from '../hooks/useAsync';
+import { formatCurrency } from '../utils/currency';
+import {
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  NoAccess,
+  PageHeader,
+  StatusBadge,
+} from '../components/ui';
+
+// Role access is decided by the backend: a 403 on the dashboard request
+// renders NoAccess. No role list is duplicated here.
+const EMPTY_DASHBOARD = {
+  demographics: {},
+  institution: {},
+  finance: {},
+  attendance: { days: [] },
+  levels: [],
+  sessions: [],
+  quran: {},
+  grades: {},
+  recent_activities: [],
+};
+
+function localDateString(date = new Date()) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-');
+}
+
+/**
+ * Bordered surface with an icon and a title, used for every dashboard block.
+ */
+function Panel({ title, subtitle, icon: Icon, action, children }) {
+  return (
+    <Card as="section" className="min-w-0">
+      <div className="mb-4 flex min-w-0 items-start gap-3">
+        <span className="shrink-0 rounded-control bg-brand-50 p-2 text-brand-800">
+          <Icon className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1 text-start">
+          <h2 className="text-base font-bold text-neutral-900">{title}</h2>
+          {subtitle && <p className="mt-1 text-sm text-neutral-600">{subtitle}</p>}
+        </div>
+        {action}
+      </div>
+      {children}
+    </Card>
+  );
+}
+
+/**
+ * One of the four headline figures.
+ */
+function SummaryCard({ title, value, note, icon: Icon }) {
+  return (
+    <Card className="min-w-0">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 text-start">
+          <p className="text-sm font-semibold text-neutral-600">{title}</p>
+          <p className="mt-2 break-words text-2xl font-bold tracking-tight text-neutral-900">
+            {value}
+          </p>
+        </div>
+        <span
+          aria-hidden="true"
+          className="shrink-0 rounded-control bg-brand-50 p-2.5 text-brand-800"
+        >
+          <Icon className="h-5 w-5" />
+        </span>
+      </div>
+      {note && (
+        <p className="mt-3 border-t border-neutral-100 pt-3 text-sm text-neutral-600">{note}</p>
+      )}
+    </Card>
+  );
+}
+
+const METRIC_TONES = {
+  success: 'bg-success-soft text-success-strong',
+  danger: 'bg-danger-soft text-danger-strong',
+  warning: 'bg-warning-soft text-warning-strong',
+  neutral: 'bg-neutral-100 text-neutral-700',
+};
+
+function Metric({ label, value, tone = 'neutral' }) {
+  return (
+    <div className={`min-w-0 rounded-control p-3 ${METRIC_TONES[tone]}`}>
+      <p className="truncate text-sm">{label}</p>
+      <p className="mt-1 text-lg font-bold">{value}</p>
+    </div>
+  );
+}
 
 export default function DashboardPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const { formatDateWithPref, calendar } = useSettings();
+  const locale = i18n.resolvedLanguage || i18n.language || 'en';
+  const today = localDateString();
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  const formatNumber = useCallback(
+    (value) => {
+      if (value === null || value === undefined || value === '') return '—';
+      const number = Number(value);
+      return Number.isFinite(number) ? numberFormat.format(number) : '—';
+    },
+    [numberFormat]
+  );
 
-  // Placeholder statistics aligned with Developer Manual Section 13
-  const stats = [
+  const fetchDashboard = useCallback(async () => {
+    const response = await api.reports.getDashboard();
+    if (!response?.success || !response.data) {
+      throw new Error(response?.message || t('dashboard.invalid_response'));
+    }
+    return response.data;
+  }, [t]);
+
+  const { status, data, error, run } = useAsync(fetchDashboard, { immediate: true });
+
+  const dashboard = data ? { ...EMPTY_DASHBOARD, ...data } : EMPTY_DASHBOARD;
+  const demographics = dashboard.demographics || {};
+  const finance = dashboard.finance || {};
+  const institution = dashboard.institution || {};
+  const levels = Array.isArray(dashboard.levels) ? dashboard.levels : [];
+  const sessions = Array.isArray(dashboard.sessions) ? dashboard.sessions : [];
+  const activities = Array.isArray(dashboard.recent_activities)
+    ? dashboard.recent_activities.slice(0, 6)
+    : [];
+  const attendanceDays = Array.isArray(dashboard.attendance?.days)
+    ? dashboard.attendance.days.slice(-7)
+    : [];
+  const attendanceTotal = Number(dashboard.attendance?.total_records) || 0;
+  const attendanceRate = dashboard.attendance?.monthly_rate;
+  const academicYear = dashboard.current_academic_year;
+  const levelMax = Math.max(1, ...levels.map((item) => Number(item.student_count) || 0));
+
+  const monthRange =
+    finance.period_start && finance.period_end
+      ? `${formatDateWithPref(finance.period_start)} – ${formatDateWithPref(finance.period_end)}`
+      : t('dashboard.current_month');
+
+  const hasAnyData =
+    Number(demographics.total_students) > 0 ||
+    levels.some((level) => Number(level.student_count) > 0) ||
+    activities.length > 0 ||
+    attendanceTotal > 0 ||
+    Number(finance.monthly_income) > 0;
+
+  const summaryCards = [
     {
+      key: 'students',
       title: t('dashboard.total_students'),
-      value: '248',
-      sub: `${t('dashboard.boys')}: 138 | ${t('dashboard.girls')}: 110`,
+      value: formatNumber(demographics.total_students),
+      note: `${t('dashboard.boys')}: ${formatNumber(demographics.male_students)} · ${t('dashboard.girls')}: ${formatNumber(demographics.female_students)}`,
       icon: GraduationCap,
-      color: 'bg-blue-500',
     },
     {
-      title: t('dashboard.income_month'),
-      value: '142,500 ETB',
-      sub: 'Cash: 45k | e-birr: 62k | CBE: 35.5k',
-      icon: CreditCard,
-      color: 'bg-emerald-500',
-    },
-    {
-      title: t('dashboard.unpaid_total'),
-      value: '31,200 ETB',
-      sub: '28 students pending',
-      icon: AlertCircle,
-      color: 'bg-amber-500',
-    },
-    {
+      key: 'teachers',
       title: t('dashboard.active_teachers'),
-      value: '12',
-      sub: '7 Levels • 14 Sections',
+      value: formatNumber(dashboard.active_teachers),
+      note: t('dashboard.active_teachers_note'),
       icon: Users,
-      color: 'bg-indigo-500',
+    },
+    {
+      key: 'guardians',
+      title: t('dashboard.guardians'),
+      value: formatNumber(institution.total_guardians),
+      note: t('dashboard.registered_guardians'),
+      icon: Users,
+    },
+    {
+      key: 'income',
+      title: t('dashboard.income_month'),
+      value: formatCurrency(finance.monthly_income, locale),
+      note: `${formatNumber(finance.monthly_receipts)} · ${t('dashboard.payments_this_month')}`,
+      icon: CircleDollarSign,
     },
   ];
 
-  return (
-    <div className="space-y-6">
-      {/* Top Banner */}
-      <div className="bg-gradient-to-r from-brand-800 to-brand-900 rounded-2xl p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-700/60 text-xs font-medium mb-2 backdrop-blur-sm">
-            <Calendar className="w-3.5 h-3.5" />
-            <span>
-              {formatDateWithPref(todayStr)} ({t(`calendar.${calendar}`)})
-            </span>
-          </div>
-          <h2 className="text-xl sm:text-2xl font-bold">
-            {t('dashboard.welcome')}, {user?.full_name}!
-          </h2>
-          <p className="text-brand-100 text-xs sm:text-sm mt-1">
-            {t('roles.' + user?.role)} • {t('app.sub_title')}
-          </p>
+  const renderBody = () => {
+    if (status === 'loading' || status === 'idle') return <LoadingState rows={6} />;
+    if (status === 'error') {
+      if (error?.status === 403) return <NoAccess />;
+      return (
+        <ErrorState
+          title={t('dashboard.load_error')}
+          message={error?.message}
+          onRetry={() => run().catch(() => {})}
+        />
+      );
+    }
+    if (!hasAnyData) {
+      return <EmptyState title={t('common.no_data')} description={t('dashboard.institution_overview')} />;
+    }
+
+    return (
+      <>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {summaryCards.map((card) => (
+            <SummaryCard key={card.key} {...card} />
+          ))}
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="bg-white/10 rounded-xl px-4 py-2 backdrop-blur-sm border border-white/10 text-center">
-            <div className="text-xs text-brand-200">Active Academic Year</div>
-            <div className="text-sm font-bold">2026-2027</div>
-          </div>
-        </div>
-      </div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Panel
+            title={t('dashboard.attendance_title')}
+            subtitle={t('dashboard.current_month')}
+            icon={CalendarDays}
+            action={
+              attendanceTotal > 0 && attendanceRate !== null && attendanceRate !== undefined ? (
+                <StatusBadge status="info" label={`${formatNumber(attendanceRate)}%`} />
+              ) : null
+            }
+          >
+            {attendanceTotal === 0 ? (
+              <EmptyState title={t('dashboard.no_attendance')} />
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <Metric label={t('dashboard.present')} value={formatNumber(dashboard.attendance.present_count)} tone="success" />
+                  <Metric label={t('dashboard.absent')} value={formatNumber(dashboard.attendance.absent_count)} tone="danger" />
+                  <Metric label={t('dashboard.late')} value={formatNumber(dashboard.attendance.late_count)} tone="warning" />
+                  <Metric label={t('dashboard.excused')} value={formatNumber(dashboard.attendance.excused_count)} tone="neutral" />
+                </div>
+                <div className="mt-4 space-y-3">
+                  {attendanceDays.map((day) => {
+                    const total = Number(day.total_records) || 0;
+                    const date = String(day.date).slice(0, 10);
+                    return (
+                      <div key={date} className="grid grid-cols-[4.5rem_minmax(0,1fr)_2rem] items-center gap-3">
+                        <span className="text-sm text-neutral-600">{formatDateWithPref(date)}</span>
+                        <div
+                          className="flex h-2.5 min-w-0 overflow-hidden rounded-pill bg-neutral-100"
+                          role="img"
+                          aria-label={`${formatDateWithPref(date)}: ${formatNumber(total)} ${t('dashboard.attendance_records')}`}
+                        >
+                          {[
+                            ['present_count', 'bg-success'],
+                            ['absent_count', 'bg-danger'],
+                            ['late_count', 'bg-warning'],
+                            ['excused_count', 'bg-neutral-400'],
+                          ].map(([key, color]) => {
+                            const width = total ? (Number(day[key]) / total) * 100 : 0;
+                            return width ? (
+                              <span key={key} className={color} style={{ width: `${width}%` }} />
+                            ) : null;
+                          })}
+                        </div>
+                        <span className="text-end text-sm font-semibold text-neutral-700">{formatNumber(total)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-neutral-100 pt-3 text-sm text-neutral-600">
+                  {[
+                    ['present', 'bg-success'],
+                    ['absent', 'bg-danger'],
+                    ['late', 'bg-warning'],
+                    ['excused', 'bg-neutral-400'],
+                  ].map(([key, color]) => (
+                    <span key={key} className="inline-flex items-center gap-1.5">
+                      <span aria-hidden="true" className={`h-2 w-2 rounded-pill ${color}`} />
+                      {t(`dashboard.${key}`)}
+                    </span>
+                  ))}
+                </div>
+              </>
+            )}
+          </Panel>
 
-      {/* Overview Cards (Admin, Cashier, Reception) */}
-      {['admin', 'cashier', 'reception'].includes(user?.role) && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {stats.map((stat, idx) => {
-            const Icon = stat.icon;
-            return (
-              <div
-                key={idx}
-                className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between"
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                      {stat.title}
-                    </p>
-                    <h3 className="text-2xl font-bold text-gray-900 mt-1">{stat.value}</h3>
-                  </div>
-                  <div className={`p-2.5 rounded-xl ${stat.color} text-white`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-                </div>
-                <div className="mt-4 pt-3 border-t border-gray-100 text-xs text-gray-500">
-                  {stat.sub}
-                </div>
+          <Panel
+              title={t('dashboard.financial_title')}
+              subtitle={monthRange}
+              icon={CircleDollarSign}
+            >
+              <div className="rounded-control bg-brand-900 p-4 text-white">
+                <p className="text-sm text-brand-100">{t('dashboard.monthly_income')}</p>
+                <p className="mt-1 text-2xl font-bold">{formatCurrency(finance.monthly_income, locale)}</p>
+                <p className="mt-2 text-sm text-brand-100">
+                  {formatNumber(finance.monthly_receipts)} · {t('dashboard.payments_this_month')}
+                </p>
               </div>
-            );
-          })}
+              <div className="mt-4 space-y-3">
+                {[
+                  ['cash', finance.cash_total],
+                  ['e_birr', finance.e_birr_total],
+                  ['cbe', finance.cbe_total],
+                ].map(([method, total]) => (
+                  <div
+                    key={method}
+                    className="flex items-center justify-between gap-3 border-b border-neutral-100 pb-2 text-base last:border-0"
+                  >
+                    <span className="text-neutral-600">{t(`dashboard.payment_methods.${method}`)}</span>
+                    <span className="shrink-0 font-semibold text-neutral-900">{formatCurrency(total, locale)}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-sm leading-5 text-neutral-600">{t('dashboard.financial_note')}</p>
+              <div className="mt-3 flex items-start gap-2 rounded-control border border-warning/30 bg-warning-soft p-3 text-sm text-warning-strong">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{t('dashboard.unpaid_unavailable')}</span>
+              </div>
+            </Panel>
         </div>
-      )}
 
-      {/* Quick Info Sections */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Core Markaz Level Path */}
-        <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-          <h3 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-brand-700" />
-            <span>Markaz Education Path (Tracks & Levels)</span>
-          </h3>
-          <p className="text-xs text-gray-500 mb-4">
-            Structured memorization and recitation progression stored in the system:
-          </p>
-          <div className="space-y-2 text-xs">
-            <div className="p-3 bg-gray-50 rounded-xl border border-gray-200 flex items-center justify-between">
-              <span className="font-semibold text-gray-800">1. Huruufa Track:</span>
-              <span className="text-brand-800 font-medium">H-01 → H-02 (Co-ed)</span>
-            </div>
-            <div className="p-3 bg-gray-50 rounded-xl border border-gray-200 flex items-center justify-between">
-              <span className="font-semibold text-gray-800">2. Qurana Tilaawa:</span>
-              <span className="text-brand-800 font-medium">QT-03 (Co-ed) → QT-04 (Boys) / QT-05 (Girls)</span>
-            </div>
-            <div className="p-3 bg-gray-50 rounded-xl border border-gray-200 flex items-center justify-between">
-              <span className="font-semibold text-gray-800">3. Qurana Hifzi:</span>
-              <span className="text-brand-800 font-medium">QH-06 (Boys) / QH-07 (Girls)</span>
-            </div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <Panel
+              title={t('dashboard.student_distribution')}
+              subtitle={t('dashboard.active_students')}
+              icon={GraduationCap}
+            >
+              {levels.length === 0 ? (
+                <EmptyState title={t('dashboard.no_levels')} />
+              ) : (
+                <div className="space-y-4">
+                  {levels.map((level) => {
+                    const count = Number(level.student_count) || 0;
+                    return (
+                      <div key={level.id}>
+                        <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+                          <span className="min-w-0 truncate font-medium text-neutral-700">
+                            {level.code} · {level.name}
+                          </span>
+                          <span className="shrink-0 font-semibold text-neutral-900">{formatNumber(count)}</span>
+                        </div>
+                        <div className="h-2 overflow-hidden rounded-pill bg-neutral-100">
+                          <div
+                            className="h-full rounded-pill bg-brand-600"
+                            style={{ width: `${Math.min(100, (count / levelMax) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="mt-4 border-t border-neutral-100 pt-4">
+                <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-neutral-600">
+                  {t('dashboard.session_distribution')}
+                </h3>
+                {sessions.length === 0 ? (
+                  <EmptyState title={t('dashboard.no_sessions')} />
+                ) : (
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {sessions.map((session) => (
+                      <div
+                        key={session.id}
+                        className="flex items-center justify-between gap-3 rounded-control bg-neutral-100 px-3 py-2 text-sm"
+                      >
+                        <span className="truncate text-neutral-600">{session.name}</span>
+                        <span className="shrink-0 font-semibold text-neutral-900">
+                          {formatNumber(session.student_count)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </Panel>
+          </div>
+
+          <div className="space-y-4">
+            <Panel
+              title={t('dashboard.grade_overview')}
+              subtitle={t('dashboard.all_grade_records')}
+              icon={Award}
+            >
+              {dashboard.availability?.grades === false ? (
+                <EmptyState title={t('dashboard.grades_unavailable')} />
+              ) : Number(dashboard.grades?.grade_records) === 0 ? (
+                <EmptyState title={t('dashboard.no_grades')} />
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+                  <Metric label={t('dashboard.grade_records')} value={formatNumber(dashboard.grades?.grade_records)} />
+                  <Metric label={t('dashboard.average_total_mark')} value={formatNumber(dashboard.grades?.average_total_mark)} />
+                </div>
+              )}
+            </Panel>
+
+            <Panel
+              title={t('dashboard.quran_overview')}
+              subtitle={t('dashboard.quran_entries')}
+              icon={BookOpenCheck}
+            >
+              {dashboard.availability?.quran_progress === false ? (
+                <EmptyState title={t('dashboard.quran_unavailable')} />
+              ) : Number(dashboard.quran?.total_records) === 0 ? (
+                <EmptyState title={t('dashboard.no_quran')} />
+              ) : (
+                <>
+                  <div className="space-y-3">
+                    {[
+                      ['new_memorization', dashboard.quran?.new_memorization],
+                      ['revision', dashboard.quran?.revision],
+                      ['recitation', dashboard.quran?.recitation],
+                    ].map(([type, count]) => (
+                      <div key={type} className="flex items-center justify-between text-base">
+                        <span className="text-neutral-600">{t(`dashboard.quran_types.${type}`)}</span>
+                        <span className="font-semibold text-neutral-900">{formatNumber(count)}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-3 border-t border-neutral-100 pt-3 text-sm leading-5 text-neutral-600">
+                    {t('dashboard.quran_records_note')}
+                  </p>
+                </>
+              )}
+            </Panel>
           </div>
         </div>
 
-        {/* System Status / Phase Roadmap */}
-        <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-          <h3 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-emerald-600" />
-            <span>Development Roadmap & Status</span>
-          </h3>
-          <div className="space-y-3 text-xs">
-            <div className="flex items-center gap-2 text-emerald-700 font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span>Phase 0: Developer Manual & Agreed Specs (Complete)</span>
-            </div>
-            <div className="flex items-center gap-2 text-brand-800 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
-              <span>Phase 1: Project Setup, Database, Auth & Multi-language (In Progress)</span>
-            </div>
-            <div className="flex items-center gap-2 text-gray-400">
-              <span className="w-2 h-2 rounded-full bg-gray-300"></span>
-              <span>Phase 2: Students, Guardians, Levels, Teachers</span>
-            </div>
-            <div className="flex items-center gap-2 text-gray-400">
-              <span className="w-2 h-2 rounded-full bg-gray-300"></span>
-              <span>Phase 3: Fees, Payments, Receipts, Unpaid List</span>
-            </div>
-          </div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Panel title={t('dashboard.calendar_schedule')} subtitle={formatDateWithPref(today)} icon={CalendarDays}>
+            {academicYear ? (
+              <div className="rounded-control bg-brand-50 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-medium text-brand-800">{t('dashboard.academic_year')}</p>
+                  <StatusBadge status="active" label={academicYear.name} />
+                </div>
+                <p className="mt-2 text-sm text-brand-800">
+                  {formatDateWithPref(academicYear.start_date)} – {formatDateWithPref(academicYear.end_date)}
+                </p>
+              </div>
+            ) : (
+              <EmptyState title={t('dashboard.no_current_academic_year')} />
+            )}
+          </Panel>
+
+          <Panel
+            title={t('dashboard.recent_activity')}
+            subtitle={t('dashboard.audit_activity_note')}
+            icon={Activity}
+          >
+            {activities.length === 0 ? (
+              <EmptyState title={t('dashboard.no_activity')} />
+            ) : (
+              <div className="divide-y divide-neutral-100">
+                {activities.map((activity) => (
+                  <div key={activity.id} className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                    <div className="min-w-0 text-start">
+                      <p className="break-words text-sm font-semibold text-neutral-800">
+                        {activity.action} · {activity.table_name}
+                        {activity.record_id ? ` #${activity.record_id}` : ''}
+                      </p>
+                      <p className="mt-1 truncate text-sm text-neutral-600">
+                        {activity.actor_name || t('dashboard.system_actor')}
+                      </p>
+                    </div>
+                    <time className="shrink-0 text-sm text-neutral-600">
+                      {activity.created_at ? formatDateWithPref(activity.created_at) : '—'}
+                    </time>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Panel>
         </div>
-      </div>
+
+        <Panel title={t('dashboard.institution_status')} icon={Layers3}>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <Metric label={t('dashboard.total_sections')} value={formatNumber(institution.total_sections)} />
+            <Metric label={t('dashboard.pending_free_requests')} value={formatNumber(finance.pending_free_count)} tone="warning" />
+            <Metric label={t('dashboard.staff_accounts')} value={formatNumber(institution.active_staff_accounts)} />
+          </div>
+        </Panel>
+      </>
+    );
+  };
+
+  return (
+    <div className="min-w-0 space-y-6">
+      <PageHeader
+        title={`${t('dashboard.welcome')}, ${user?.full_name || ''}`}
+        subtitle={t('dashboard.institution_overview')}
+        actions={
+          <>
+            <span className="inline-flex items-center gap-1.5 rounded-pill border border-neutral-200 bg-white px-3 py-1.5 text-sm text-neutral-600">
+              <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{formatDateWithPref(today)} · {t(`calendar.${calendar}`)}</span>
+            </span>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => run().catch(() => {})}
+              loading={status === 'loading'}
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              {t('dashboard.refresh')}
+            </Button>
+          </>
+        }
+      />
+
+      {renderBody()}
     </div>
   );
 }

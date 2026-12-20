@@ -81,7 +81,6 @@ export default function GradesPage() {
         setSections(list);
         if (list.length > 0) setSelectedSection(list[0].id);
       } catch (err) {
-        console.error('Failed to load sections:', err);
       }
     }
     loadSections();
@@ -99,7 +98,6 @@ export default function GradesPage() {
       });
       setStudentsGrades(res.data.students || []);
     } catch (err) {
-      console.error('Failed to load grades:', err);
     } finally {
       setLoading(false);
     }

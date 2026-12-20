@@ -1,4 +1,5 @@
 const studentService = require('../services/studentService');
+const feeService = require('../services/feeService');
 const { successResponse, errorResponse } = require('../utils/response');
 
 const getAllStudents = async (req, res) => {
@@ -27,6 +28,7 @@ const getAllStudents = async (req, res) => {
       guardian_id,
       page,
       limit,
+      viewer: req.user,
     });
     return successResponse(res, result, 'Students retrieved successfully');
   } catch (err) {
@@ -64,6 +66,20 @@ const registerStudent = async (req, res) => {
   try {
     const ipAddress = req.ip || req.connection.remoteAddress;
     const student = await studentService.registerStudent(req.body, req.user.id, ipAddress);
+
+    // "Free" at registration opens a pending free-student request (admin approves in Fees)
+    if (req.body.payment_type === 'free') {
+      await feeService.createFreeStudentRequest(
+        {
+          student_id: student.id,
+          reason: req.body.free_reason.trim(),
+          free_type: 'completely_free',
+        },
+        req.user.id,
+        ipAddress
+      );
+    }
+
     return successResponse(res, student, 'Student registered successfully', 201);
   } catch (err) {
     return errorResponse(res, err.message, err.status || 500);
@@ -80,12 +96,44 @@ const updateStudent = async (req, res) => {
   }
 };
 
+const scheduleSessionChange = async (req, res) => {
+  try {
+    const ipAddress = req.ip || req.connection.remoteAddress;
+    const result = await feeService.scheduleStudentSessionChange(
+      { ...req.body, student_id: req.params.id },
+      req.user.id,
+      ipAddress
+    );
+    return successResponse(res, result, 'Session change scheduled for the first day of next month', 201);
+  } catch (err) {
+    return errorResponse(res, err.message, err.status || 500);
+  }
+};
+
 const toggleStatus = async (req, res) => {
   try {
     const ipAddress = req.ip || req.connection.remoteAddress;
-    const { status } = req.body;
-    const student = await studentService.toggleStudentStatus(req.params.id, status, req.user.id, ipAddress);
+    const { status, reason } = req.body;
+    const student = await studentService.toggleStudentStatus(
+      req.params.id, status, req.user.id, ipAddress, reason
+    );
     return successResponse(res, student, `Student marked as ${status}`);
+  } catch (err) {
+    return errorResponse(res, err.message, err.status || 500);
+  }
+};
+
+const reviewRegistration = async (req, res) => {
+  try {
+    const ipAddress = req.ip || req.connection.remoteAddress;
+    const { decision } = req.body;
+    const student = await studentService.reviewStudentRegistration(
+      req.params.id,
+      decision,
+      req.user.id,
+      ipAddress
+    );
+    return successResponse(res, student, `Student registration ${decision}`);
   } catch (err) {
     return errorResponse(res, err.message, err.status || 500);
   }
@@ -97,5 +145,7 @@ module.exports = {
   checkDuplicate,
   registerStudent,
   updateStudent,
+  scheduleSessionChange,
   toggleStatus,
+  reviewRegistration,
 };

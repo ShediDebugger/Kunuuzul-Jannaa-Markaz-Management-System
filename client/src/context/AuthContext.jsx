@@ -1,23 +1,25 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import api from '../services/api';
+import { api } from '../services/api';
+import { getToken, setToken as persistToken, clearToken } from '../utils/tokenStore.js';
+import { logDevError } from '../utils/logger';
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('kjm_token'));
+  const [token, setToken] = useState(getToken());
   const [loading, setLoading] = useState(true);
 
   // Check token and fetch user profile on initial load
   useEffect(() => {
     const initializeAuth = async () => {
-      const storedToken = localStorage.getItem('kjm_token');
+      const storedToken = getToken();
       if (storedToken) {
         try {
           const res = await api.auth.me();
           setUser(res.data);
         } catch (err) {
-          console.error('Session expired or invalid:', err);
+          logDevError('Session expired or invalid:', err);
           logout();
         }
       }
@@ -30,14 +32,14 @@ export const AuthProvider = ({ children }) => {
   const login = async (username, password) => {
     const res = await api.auth.login({ username, password });
     const { token: receivedToken, user: receivedUser } = res.data;
-    localStorage.setItem('kjm_token', receivedToken);
+    persistToken(receivedToken);
     setToken(receivedToken);
     setUser(receivedUser);
     return receivedUser;
   };
 
   const logout = () => {
-    localStorage.removeItem('kjm_token');
+    clearToken();
     setToken(null);
     setUser(null);
   };
