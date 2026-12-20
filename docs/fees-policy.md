@@ -1,19 +1,23 @@
 # Fees Policy
 
-**Version:** 0.1 · **Status:** answered by the Markaz on December 20, 2026 · **Scope:** student monthly fees, balances and free status.
+**Version:** 0.2 · **Status:** answered by the Markaz on December 20, 2026 · **Scope:** student monthly fees, balances and free status.
 
 ## 1. Policy (plain language)
 
-1. **Due months.** A month is due in full from its 1st day. Count the months from the later of the student's registration month and the academic-year start, up to and including the current month. Future months are not due.
+1. **Due months.** "Today" and "current month" are computed in the **Africa/Addis_Ababa** timezone.  A month is due in full from its 1st day. Count the months from the later of the student's registration month and the academic-year start, up to and including the current month. Future months are not due.
 2. **Amount.** The fee plan that applies to the student's session in that month.
 3. **Fee changes.** A changed fee (new plan or session change) applies from the first month that has no payment allocated. Months that already have a payment keep the old fee.
 4. **Paid.** The sum of non-reversed allocations for that month. A month's balance is never negative (overpayment is rejected).
-5. **No credits and no refunds in version 1.** *(Assumption: the Markaz answered "no" to both; **[CONFIRM]**.)* If a refund is ever needed, the admin handles it outside the system and records an audit note.
+5. **No credits and no refunds in version 1.** (Decided by the Markaz.) If a refund is ever needed, the admin handles it outside the system and records an audit note.
 6. **Free students.** Reception requests, with a reason. The admin approves or rejects, with a reason. At approval the admin chooses the month it starts from (default: first full month on or after approval). A start month before the approval month (retroactive) is allowed at the admin's choice, but only for months with no payment allocated. The admin may end a free status with a reason, from the next full month.
 7. **Inactive students.** No dues accrue for months that start after deactivation. Earlier dues stay visible.
 8. **Outstanding total (dashboard).** The sum of balances for active, non-free students over the due months, shown "as of today". Students with a pending free request are shown separately as pending and are not added to the total.
 
-> **Open question box:** Are fee months Ethiopian or Gregorian months? **[TO CONFIRM with the Markaz.]**
+> **Decided:** fee months are **Ethiopian months**.
+>
+> **Two assumptions still to confirm with the Markaz:** (a) Pagume (month 13) is not billed **[CONFIRM with the Markaz]**; (b) the academic year defines the first and last billed Ethiopian month - nothing is hard-coded **[CONFIRM with the Markaz]**.
+
+Tests 114 and 115 describe retired credit behavior and will be replaced in their own step.
 
 ## 2. Gap analysis (read-only, current code)
 
@@ -23,7 +27,7 @@
 | 2 | Amount from session plan | `feeService` session plan lookup: `session_fee_plans WHERE session_id = ? AND valid_from <= month AND (valid_to IS NULL OR valid_to >= month) ORDER BY valid_from DESC`; effective session via `effectiveSessionService.resolveEffectiveSession`. | **Matches** (mechanism exists; needs the migration) |
 | 3 | Fee change from first unpaid month | `scheduleStudentSessionChange` / `getNextMonthEffectiveDate`: changes start the **next month**, regardless of whether that month already has an allocation. Fee versions apply by `valid_from` date, not by payment allocation. | **Differs** |
 | 4 | Paid = non-reversed allocations, no negative balance | `payment_monthly_obligations` joined to `payments WHERE is_reversed = 0`; overpayment rejected (`OVERPAYMENT`, `isValidPaymentAmount` / `validatePaymentAgainstObligation`). | **Matches** |
-| 5 | No credits/refunds v1 | Credit subsystem exists: `applyStudentCredit`, `correctStudentCredit`, `reverseStudentCreditApplication`, `student_credits`, `student_credit_usage`, credit ledger. Refund: none. | **Differs** (more than policy) - **[CONFIRM]** |
+| 5 | No credits/refunds v1 | Credit subsystem exists: `applyStudentCredit`, `correctStudentCredit`, `reverseStudentCreditApplication`, `student_credits`, `student_credit_usage`, credit ledger. Refund: none. | **Differs** (more than policy) - retired in a later step |
 | 6 | Free students (start month, end, decision reason) | `free_student_requests` (real schema) stores only `reason`, `status`, `approved_by`, `decision_date`. `decideFreeStudentRequest` sets `status`, `approved_by`, `decision_date` only. No start month, no end, no admin decision reason. The review SQL proposes `free_type`, `effective_from`, `effective_to` (not applied). | **Differs** |
 | 7 | Inactive students keep earlier dues | Unpaid list filters `s.status = 'active'`; inactive students disappear entirely. | **Differs** |
 | 8 | Outstanding total on dashboard | `reportService.getDashboardReport` returns `outstanding_balance: null` and `outstanding_status: 'calculation_pending_business_decision'`. | **Differs** (not implemented) |
