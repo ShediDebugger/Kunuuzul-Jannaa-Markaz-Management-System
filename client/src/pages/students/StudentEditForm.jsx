@@ -21,7 +21,7 @@ export default function StudentEditForm() {
   const {
     isEditOpen, setIsEditOpen, formId, customRegNumber, isSubmitting,
     firstName, middleName, lastName, setFirstName, setMiddleName, setLastName,
-    sex, setSex, dob, setDob, levelId, setLevelId, sectionId, setSectionId,
+    sex, setSex, dob, setDob, dobIsEstimated, setDobIsEstimated, levelId, setLevelId, sectionId, setSectionId,
     sessionId, setSessionId, currentJuz, setCurrentJuz, isBoarding, setIsBoarding,
     kebele, setKebele, specificPlace, setSpecificPlace, studentHomeNumber, setStudentHomeNumber,
     studentPhotoData, setStudentPhotoData, studentPhotoUrl, canReadPhotos,
@@ -102,7 +102,7 @@ export default function StudentEditForm() {
                 </Select>
               </FormField>
               <FormField id="edit-dob" label={t('students.dob')} required error={fieldErrors.date_of_birth}>
-                <DatePicker id="edit-dob" value={dob} onChange={mark(setDob)} required />
+                <DatePicker id="edit-dob" value={dob} onChange={mark(setDob)} onEstimatedChange={setDobIsEstimated} required />
               </FormField>
               <FormField id="edit-level" label={t('students.level')} required error={fieldErrors.level_id}>
                 <Select id="edit-level" value={levelId} onChange={(e) => mark(setLevelId)(e.target.value)}>

@@ -311,7 +311,11 @@
     "history_by": "By: {{actor}}",
     "system_actor": "System",
     "no_history": "No audit history recorded.",
-    "tab_data_elsewhere": "{{tab}} data is available on its dedicated page."
+    "tab_data_elsewhere": "{{tab}} data is available on its dedicated page.",
+    "status_reason": "Reason for status change",
+    "status_reason_placeholder": "Write the reason (3-255 characters)",
+    "status_reason_error": "Enter a reason of 3 to 255 characters.",
+    "dob_estimated_badge": "Estimated date of birth"
   },
   "guardians": {
     "title": "Guardians & Family Links",

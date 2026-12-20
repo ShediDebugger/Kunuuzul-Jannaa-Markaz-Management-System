@@ -88,6 +88,7 @@ export default function StudentsPage() {
   const fullName = [firstName, middleName, lastName].filter((part) => part.trim()).join(' ');
   const [sex, setSex] = useState('male');
   const [dob, setDob] = useState('2015-01-01');
+  const [dobIsEstimated, setDobIsEstimated] = useState(false);
   const [levelId, setLevelId] = useState('');
   const [sectionId, setSectionId] = useState('');
   const [sessionId, setSessionId] = useState('');
@@ -227,6 +228,7 @@ export default function StudentsPage() {
     setLastName('');
     setSex('');
     setDob('2015-01-01');
+    setDobIsEstimated(false);
     setLevelId(levels[0]?.id || '');
     setSectionId('');
     setSessionId(sessions[0]?.id || '');
@@ -266,6 +268,7 @@ export default function StudentsPage() {
     setLastName(student.last_name || '');
     setSex(student.sex);
     setDob(student.date_of_birth.split('T')[0]);
+    setDobIsEstimated(Boolean(student.dob_is_estimated));
     setLevelId(student.level_id);
     setSectionId(student.section_id || '');
     setSessionId(student.session_id);
@@ -401,6 +404,7 @@ export default function StudentsPage() {
         last_name: lastName,
         sex,
         date_of_birth: dob,
+        dob_is_estimated: dobIsEstimated,
         level_id: Number(levelId),
         section_id: sectionId ? Number(sectionId) : null,
         session_id: Number(sessionId),
@@ -471,6 +475,7 @@ export default function StudentsPage() {
         last_name: lastName,
         sex,
         date_of_birth: dob,
+        dob_is_estimated: dobIsEstimated,
         level_id: Number(levelId),
         section_id: sectionId ? Number(sectionId) : null,
         is_boarding: isBoarding,
@@ -525,10 +530,10 @@ export default function StudentsPage() {
     }
   };
 
-  const handleToggleStatus = async (student) => {
+  const handleToggleStatus = async (student, reason) => {
     const newStatus = student.status === 'active' ? 'inactive' : 'active';
     try {
-      await api.students.toggleStatus(student.id, newStatus);
+      await api.students.toggleStatus(student.id, newStatus, reason);
       setSuccess(`Student marked as ${newStatus}`);
       fetchStudents();
     } catch (err) {
@@ -563,6 +568,8 @@ export default function StudentsPage() {
     fullName,
     sex,
     dob,
+    dobIsEstimated,
+    setDobIsEstimated,
     levelId,
     sectionId,
     sessionId,

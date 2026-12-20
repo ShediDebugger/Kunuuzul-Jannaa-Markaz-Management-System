@@ -160,6 +160,7 @@ export default function StudentList() {
                 </div>
               </div>
               <StatusBadge status={student.status} />
+              {student.dob_is_estimated && <StatusBadge status="warning" label={t('students.dob_estimated_badge')} />}
             </div>
             <dl className="grid grid-cols-2 gap-2 text-sm">
               <div>
@@ -180,7 +181,7 @@ export default function StudentList() {
         open={Boolean(statusTarget)}
         nextStatus={statusTarget?.status === 'active' ? 'inactive' : 'active'}
         onCancel={() => setStatusTarget(null)}
-        onConfirm={() => { handleToggleStatus(statusTarget); setStatusTarget(null); }}
+        onConfirm={() => { handleToggleStatus(statusTarget, reason); setStatusTarget(null); }}
       />
     </div>
   );

@@ -62,10 +62,7 @@ async function request(endpoint, options = {}) {
   if (!response.ok) {
     const error = new Error(data?.message || 'API request failed');
     error.status = response.status;
-    error.data = data?.data ?? null;
-    error.errors = Array.isArray(data?.errors)
-      ? data.errors
-      : (Array.isArray(data?.data) ? data.data : []);
+    error.errors = Array.isArray(data?.errors) ? data.errors : [];
     throw error;
   }
   return data;
@@ -206,10 +203,10 @@ export const api = {
       request(`/students/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
     scheduleSessionChange: (id, data) =>
       request(`/students/${id}/session-change`, { method: 'POST', body: JSON.stringify(data) }),
-    toggleStatus: (id, status) =>
+    toggleStatus: (id, status, reason) =>
       request(`/students/${id}/status`, {
         method: 'PATCH',
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status, reason }),
       }),
     reviewRegistration: (id, decision) =>
       request(`/students/${id}/approval`, {

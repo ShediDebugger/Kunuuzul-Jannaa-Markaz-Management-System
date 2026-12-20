@@ -25,7 +25,7 @@ export default function StudentRegistrationWizard() {
   const {
     isRegisterOpen, setIsRegisterOpen, formStep, goToStep, isSubmitting,
     firstName, middleName, lastName, setFirstName, setMiddleName, setLastName,
-    sex, setSex, dob, setDob, supportType, setSupportType,
+    sex, setSex, dob, setDob, dobIsEstimated, setDobIsEstimated, supportType, setSupportType,
     paymentType, setPaymentType, freeReason, setFreeReason,
     levelId, setLevelId, sectionId, setSectionId, sessionId, setSessionId,
     currentJuz, setCurrentJuz, isBoarding, setIsBoarding,
@@ -151,7 +151,7 @@ export default function StudentRegistrationWizard() {
                     </Select>
                   </FormField>
                   <FormField id="reg-dob" label={t('students.dob')} required error={fieldError('date_of_birth')}>
-                    <DatePicker id="reg-dob" value={dob} onChange={mark(setDob)} required max={new Date().toISOString().slice(0, 10)} />
+                    <DatePicker id="reg-dob" value={dob} onChange={mark(setDob)} onEstimatedChange={setDobIsEstimated} required max={new Date().toISOString().slice(0, 10)} />
                   </FormField>
                   <FormField id="reg-support" label={t('students.support_type')} required error={fieldError('support_type')}>
                     <Select id="reg-support" value={supportType} onChange={(e) => mark(setSupportType)(e.target.value)} required>

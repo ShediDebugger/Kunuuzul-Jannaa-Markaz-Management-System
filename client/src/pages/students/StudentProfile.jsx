@@ -63,6 +63,7 @@ export default function StudentProfile() {
               <p className="font-mono text-sm tabular-nums text-neutral-600">{student.registration_number}</p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <StatusBadge status={student.status} />
+                {student.dob_is_estimated && <StatusBadge status="warning" label={t('students.dob_estimated_badge')} />}
                 <span className="text-sm text-neutral-600">{student.level_name} ({student.level_code})</span>
                 <span className="text-sm text-neutral-600">{student.session_name}</span>
               </div>

@@ -311,7 +311,11 @@
     "history_by": "بواسطة: {{actor}}",
     "system_actor": "النظام",
     "no_history": "لا يوجد سجل تدقيق.",
-    "tab_data_elsewhere": "بيانات {{tab}} متاحة في صفحتها الخاصة."
+    "tab_data_elsewhere": "بيانات {{tab}} متاحة في صفحتها الخاصة.",
+    "status_reason": "سبب تغيير الحالة",
+    "status_reason_placeholder": "اكتب السبب (٣-٢٥٥ حرفاً)",
+    "status_reason_error": "أدخل سبباً من ٣ إلى ٢٥٥ حرفاً.",
+    "dob_estimated_badge": "تاريخ ميلاد مقدّر"
   },
   "guardians": {
     "title": "أولياء الأمور وروابط الأسر",

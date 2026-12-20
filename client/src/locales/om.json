@@ -311,7 +311,11 @@
     "history_by": "Kan hojje{{actor}}",
     "system_actor": "Sirna",
     "no_history": "Galmeen qorannoo hin jiru.",
-    "tab_data_elsewhere": "Odeeffannoon {{tab}} fuula isaa addaa irratti jira."
+    "tab_data_elsewhere": "Odeeffannoon {{tab}} fuula isaa addaa irratti jira.",
+    "status_reason": "Sababa jijjiirama haalaa",
+    "status_reason_placeholder": "Sababa barreessi (3-255 qubee)",
+    "status_reason_error": "Sababa 3 hanga 255 qubee barreessi.",
+    "dob_estimated_badge": "Guyyaa dhalootaa tilmaame"
   },
   "guardians": {
     "title": "Maatii fi Wabii Barattootaa",

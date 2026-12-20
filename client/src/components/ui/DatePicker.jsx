@@ -37,6 +37,8 @@ import {
  * @param {string} [props.min] Gregorian YYYY-MM-DD
  * @param {string} [props.max] Gregorian YYYY-MM-DD
  * @param {boolean} [props.disabled]
+ * @param {(estimated: boolean) => void} [props.onEstimatedChange] called with true
+ *   when an age-derived date is chosen and false when a real date is entered
  * @param {string} [props.id='date-picker']
  */
 export default function DatePicker({
@@ -48,6 +50,7 @@ export default function DatePicker({
   min,
   max,
   disabled = false,
+  onEstimatedChange,
   id = 'date-picker',
 }) {
   const { t, i18n } = useTranslation();
@@ -129,6 +132,7 @@ export default function DatePicker({
     }
     setLocalError('');
     onChange(gregorian);
+    onEstimatedChange?.(false);
   };
 
   const changePart = (key, raw) => {
@@ -144,6 +148,7 @@ export default function DatePicker({
     if (!raw) {
       setLocalError('');
       onChange('');
+      onEstimatedChange?.(false);
       return;
     }
     const parsed = calendar === CALENDAR_TYPES.ETHIOPIAN
@@ -182,6 +187,7 @@ export default function DatePicker({
     const estimated = estimateBirthDateFromAge(Number(raw));
     if (estimated) {
       onChange(estimated);
+      onEstimatedChange?.(true);
       setLocalError('');
     }
   };
