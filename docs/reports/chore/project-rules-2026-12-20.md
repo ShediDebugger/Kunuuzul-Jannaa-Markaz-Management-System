@@ -3,7 +3,7 @@
 ## Branch and commits
 
 - Task branch: `chore/project-rules-2026-12-20`, created in a separate worktree from the latest committed local branch, `docs/fees-schema` at `2b34604`.
-- Task commit: add root agent rules and this execution report.
+- Task commit: `72a149c` adds the root agent rules and this execution report; the report hash reference is recorded in a follow-up documentation commit.
 - Safety backup: pushed `fix/contract-tests` at `ff2487f` and tag `backup-2026-12-20` at the same commit.
 - Pull request: [#1](https://github.com/ShediDebugger/Kunuuzul-Jannaa-Markaz-Management-System/pull/1), from `fix/contract-tests` to `main`.
 
