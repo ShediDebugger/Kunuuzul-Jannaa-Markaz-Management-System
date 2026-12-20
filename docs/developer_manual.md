@@ -1,8 +1,8 @@
 # Kunuuzul-Jannaa-Markaz Management System: General Developer Manual
 
 **Prepared by:** Shedi  
-**Version:** 0.3 (draft for review)  
-**Date:** November 14, 2026  
+**Version:** 0.7 (status reason, estimated DOB and validation error agreement)
+**Date:** December 20, 2026
 > *Note:* Items marked **[TO CONFIRM]** are assumptions that must be checked with the Markaz and corrected in the next version.
 
 ---
@@ -50,6 +50,7 @@ Online payment gateways, SMS sending, mobile apps, biometric attendance. These c
 - **Languages:** English, Arabic, Afaan Oromo. Arabic needs right-to-left (RTL) layout. No text is written directly in screens; every label comes from a translation file.
 - **Calendars:** Dates are stored once in standard (Gregorian) format. The user switches the display between Ethiopian and Hijri, the same way as the language switch. Conversion happens only when showing or reading a date.
 - **Responsive Design:** Every screen must work on phone, tablet, and computer. Design for the phone first.
+- **API agreement:** PATCH /api/students/:id/status requires reason. Students have dob_is_estimated (boolean). Validation errors return status 400 with data: null and an errors list of { field, message }.
 
 ### Project Folders
 - `client`: `src` with `pages`, `components`, `locales`, `services`
@@ -75,7 +76,7 @@ The API checks login, role, and input, then runs the business rule, then saves.
 - **Free Students:** Some students pay nothing. The receptionist first records the student as free, with a written reason, and the request stays pending. The General Manager must approve it before the student counts as free. There are no other discounts or scholarships.
 - **Payments:** Payments can be partial. Each payment is recorded against one or more months. Payment methods seen in current files: cash, e-birr, CBE.
 - **Guardians:** One guardian can have several students. A parent login shows all of them.
-- **Status:** A student is active or inactive. Inactive students are kept for history, hidden from daily lists, and skipped in fee lists.
+- **Status:** A student is pending, active, or inactive. New registrations wait as pending until an admin approves them from the Student Registry ("Waiting for Approval" tab); approved students become active, rejected ones inactive. Inactive students are kept for history, hidden from daily lists, and skipped in fee lists.
 - **Registration Number:** Generated automatically, never reused. Old numbers from Excel are kept for migrated students.
 - **No Hard Deletes:** No hard deletes of students or payments. Use status or reversal, so history stays correct.
 
@@ -91,19 +92,19 @@ The API checks login, role, and input, then runs the business rule, then saves.
 - **Rules:** Passwords hashed with bcrypt; login token expires; temporary lock after repeated wrong passwords; every protected API route checks the role.
 
 ### M2. Student Registration and Records (Must)
-- **Properties:** registration number (auto), full name, sex, date of birth, level, section, session, boarding (yes or no), support type (independent or family-dependent), guardian, kebele, specific place (ganda), registration date, status, current Juz, photo (Could).
+- **Properties:** registration number (auto), full name (retained for compatibility), first, middle and last name, sex, date of birth, level, optional section, session, boarding (yes or no), support type (independent or family-dependent), guardian, kebele, specific place (ganda), optional home number, registration date, status, current Juz, optional photo.
 - **Functions:** Register, edit, search and filter (name, number, phone, level, session, status), deactivate and reactivate, view full history.
 - **Rules:** Sex, level, session, and support type are dropdowns with fixed values; age is calculated from date of birth; warn when name, date of birth, and guardian phone match an existing student; every edit is written to the audit log.
 
 ### M3. Guardians (Must)
-- **Properties:** full name, primary phone, second phone (optional), relationship to student **[TO CONFIRM]**, address, linked parent account (optional).
+- **Properties:** full name (retained for compatibility), first, middle and last name, primary phone, second phone (optional), relationship to student **[TO CONFIRM]**, address, optional home number and photo, linked parent account (optional).
 - **Functions:** Add, edit, link several students, find by phone.
 - **Rules:** Phone numbers use one standard format; a guardian cannot be deleted while linked to a student.
 
 ### M4. Levels, Sections, Sessions and Academic Years (Must)
-- **Properties:** level code, level name, track, next level for male, next level for female; section name (e.g., A and B) **[TO CONFIRM]**; session name; academic year with start and end.
+- **Properties:** level code, level name, track, next level for male, next level for female; section name; session name; academic year with start and end.
 - **Functions:** Admin creates and edits these lists; assign students to sections.
-- **Rules:** A level cannot be removed while students use it; only one academic year is current.
+- **Rules:** A level cannot be removed while students use it; only one academic year is current. Student section assignment is optional. Sections may be created for any level with flexible names and quantities as enrollment requires; assigning a student to a section does not require the student's level to match the section's configured level.
 
 ### M5. Teachers (Must)
 - **Properties:** full name, sex, phone, linked user account, assigned sections, status.
@@ -195,6 +196,7 @@ The API checks login, role, and input, then runs the business rule, then saves.
 
 - **Security:** Hashed passwords, HTTPS when hosted, role checks on every route, parameterized queries only, no secrets in the repository.
 - **Privacy:** The system holds children's data and guardians' phone numbers; only the roles that need it can see it.
+- **Photos:** Student and guardian photos are optional, stored privately, and served only after authentication and record-access authorization.
 - **Usability:** Simple screens, large buttons, clear error messages, each common task in as few steps as possible.
 - **Reliability:** Daily backup, tested restore, errors logged.
 - **Performance:** Lists are paged and searchable; main screens open in under 3 seconds on a normal connection **[TO CONFIRM the Markaz's internet]**.
@@ -253,3 +255,7 @@ The API checks login, role, and input, then runs the business rule, then saves.
 | **0.1** | November 14, 2026 | First general manual from requirements gathered and the two Excel files |
 | **0.2** | November 14, 2026 | Free students need a reception request with reason plus manager approval; supporters give general donations only |
 | **0.3** | November 14, 2026 | Grades module defined (five numeric marks, automatic letter A+ to F); supporters see all donations, school achievements, and reports |
+| **0.4** | December 1, 2026 | Confirmed that an assigned student's level must match the section's configured level |
+| **0.5** | December 1, 2026 | Superseded the level-section matching rule; confirmed optional section assignment and flexible sections per level based on enrollment |
+| **0.6** | December 1, 2026 | Student and guardian identity fields clarified |
+| **0.7** | December 20, 2026 | Status changes require a reason stored in the audit log; students carry dob_is_estimated; validation errors return 400 with data null and a field/message list |
