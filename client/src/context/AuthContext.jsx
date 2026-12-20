@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { api } from '../services/api';
-import { getToken, setToken as persistToken, clearToken } from '../utils/tokenStore';
+import { getToken, setToken as persistToken, clearToken } from '../utils/tokenStore.js';
 import { logDevError } from '../utils/logger';
 
 const AuthContext = createContext(null);

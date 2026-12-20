@@ -1,4 +1,4 @@
-import { getToken, clearToken } from '../utils/tokenStore';
+import { getToken, clearToken } from '../utils/tokenStore.js';
 
 const API_BASE = '/api';
 
