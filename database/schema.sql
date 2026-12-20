@@ -112,11 +112,16 @@ CREATE TABLE IF NOT EXISTS teacher_sections (
 CREATE TABLE IF NOT EXISTS guardians (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NULL UNIQUE,
+    first_name VARCHAR(100) NULL,
+    middle_name VARCHAR(100) NULL,
+    last_name VARCHAR(100) NULL,
     full_name VARCHAR(100) NOT NULL,
     primary_phone VARCHAR(30) NOT NULL,
     secondary_phone VARCHAR(30) NULL,
     relationship VARCHAR(50) NULL,
     address VARCHAR(255) NULL,
+    home_number VARCHAR(50) NULL,
+    photo_url VARCHAR(255) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_guardian_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
@@ -128,8 +133,12 @@ CREATE TABLE IF NOT EXISTS students (
     id INT AUTO_INCREMENT PRIMARY KEY,
     registration_number VARCHAR(50) NOT NULL UNIQUE,
     full_name VARCHAR(150) NOT NULL,
+    first_name VARCHAR(100) NULL,
+    middle_name VARCHAR(100) NULL,
+    last_name VARCHAR(100) NULL,
     sex ENUM('male', 'female') NOT NULL,
     date_of_birth DATE NOT NULL,
+    dob_is_estimated BOOLEAN NOT NULL DEFAULT FALSE,
     level_id INT NOT NULL,
     section_id INT NULL,
     session_id INT NOT NULL,
@@ -139,8 +148,9 @@ CREATE TABLE IF NOT EXISTS students (
     user_id INT NULL UNIQUE,
     kebele VARCHAR(100) NULL,
     specific_place VARCHAR(100) NULL,
+    home_number VARCHAR(50) NULL,
     registration_date DATE NOT NULL,
-    status ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
+    status ENUM('pending', 'active', 'inactive') NOT NULL DEFAULT 'active',
     current_juz INT NOT NULL DEFAULT 1,
     current_page INT NOT NULL DEFAULT 1,
     current_surah VARCHAR(100) NULL DEFAULT 'Al-Faatiha',
@@ -335,3 +345,6 @@ CREATE TABLE IF NOT EXISTS settings (
     description VARCHAR(255) NULL,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Migration for existing databases: student registration approval workflow
+ALTER TABLE students MODIFY COLUMN status ENUM('pending', 'active', 'inactive') NOT NULL DEFAULT 'active';

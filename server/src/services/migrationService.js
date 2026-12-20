@@ -114,14 +114,17 @@ const validateMigrationData = async (rawRows) => {
 
     // 4. Age & Date of Birth (UMRI)
     let dob = raw.date_of_birth || raw.dob || raw['Date of Birth'] || '';
+    let dobIsEstimated = false;
     const rawAge = parseInt(raw.age || raw['UMRI'] || raw['Age'], 10);
 
     if (!dob && !isNaN(rawAge) && rawAge > 0) {
       const estimatedBirthYear = currentYear - rawAge;
       dob = `${estimatedBirthYear}-01-01`;
+      dobIsEstimated = true;
       warnings.push(`DOB estimated from age (${rawAge} yrs) as ${dob}`);
     } else if (!dob) {
       dob = `${currentYear - 10}-01-01`;
+      dobIsEstimated = true;
       warnings.push(`DOB missing; defaulted to 10 years old (${dob})`);
     }
 
@@ -166,6 +169,7 @@ const validateMigrationData = async (rawRows) => {
         full_name: fullName,
         sex,
         date_of_birth: dob,
+        dob_is_estimated: dobIsEstimated,
         level_id: levelId,
         level_name: matchedLevel ? `${matchedLevel.code} (${matchedLevel.name})` : 'Level 1',
         session_id,
@@ -236,12 +240,13 @@ const executeBatchImport = async (validRows, userId, ipAddress) => {
         // Update existing record
         await connection.query(
           `UPDATE students 
-           SET full_name = ?, sex = ?, date_of_birth = ?, level_id = ?, session_id = ?,
+           SET full_name = ?, sex = ?, date_of_birth = ?, dob_is_estimated = ?, level_id = ?, session_id = ?,
                is_boarding = ?, guardian_id = ?, kebele = ?, specific_place = ?,
                status = ?, current_juz = ?
            WHERE id = ?`,
           [
-            data.full_name, data.sex, data.date_of_birth, data.level_id, data.session_id,
+            data.full_name, data.sex, data.date_of_birth, data.dob_is_estimated ? 1 : 0,
+            data.level_id, data.session_id,
             data.is_boarding ? 1 : 0, guardianId, data.kebele, data.specific_place,
             data.status, data.current_juz, existingStudent[0].id
           ]
@@ -250,13 +255,13 @@ const executeBatchImport = async (validRows, userId, ipAddress) => {
         // Insert new student
         await connection.query(
           `INSERT INTO students (
-            registration_number, full_name, sex, date_of_birth, level_id, session_id,
+            registration_number, full_name, sex, date_of_birth, dob_is_estimated, level_id, session_id,
             is_boarding, support_type, guardian_id, kebele, specific_place,
             registration_date, status, current_juz
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             data.registration_number, data.full_name, data.sex, data.date_of_birth,
-            data.level_id, data.session_id, data.is_boarding ? 1 : 0, 'family_dependent',
+            data.dob_is_estimated ? 1 : 0, data.level_id, data.session_id, data.is_boarding ? 1 : 0, 'family_dependent',
             guardianId, data.kebele, data.specific_place, data.registration_date,
             data.status, data.current_juz
           ]

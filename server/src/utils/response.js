@@ -14,8 +14,9 @@ const successResponse = (res, data = null, message = 'Success', statusCode = 200
 const errorResponse = (res, message = 'An error occurred', statusCode = 500, errors = null) => {
   return res.status(statusCode).json({
     success: false,
-    data: errors,
+    data: null,
     message,
+    errors: Array.isArray(errors) ? errors : [],
   });
 };
 
